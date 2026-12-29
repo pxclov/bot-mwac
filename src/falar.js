@@ -2,7 +2,7 @@ import { ChannelType } from 'discord.js';
 import { ErroUso, lerCanal, primeiraPalavra } from './comandos.js';
 import { buscarCanal, permissoesAusentes } from './permissoes.js';
 
-// Só para quem o dono listou em IDS_AUTORIZADOS_FALAR; ser administrador não basta.
+// Só para quem está em IDS_AUTORIZADOS_FALAR; ser administrador não basta.
 export function criarComandoFalar({ configuracao, registrarErro }) {
   return async function aoFalar(comando) {
     if (!configuracao.idsFalar.has(comando.user.id)) { await comando.responder('Você não tem autorização para usar este comando.'); return; }

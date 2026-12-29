@@ -8,7 +8,7 @@ import { iconeEmTexto } from './icones.js';
 const OPCOES = {
   idCargoPd: { icone: 'coroa', descricao: 'Cargo de primeira-dama do grupo.' },
   idCargoAntiban: { icone: 'protecao', descricao: 'Só quem tem Posse consegue banir a pessoa pelo mwac.' },
-  idCargoInferior: { icone: 'medalha', descricao: 'Cargo escolhido pelo dono do servidor.' },
+  idCargoInferior: { icone: 'medalha', descricao: 'Cargo escolhido pelos donos do bot.' },
 };
 
 // m!panela: quem tem o cargo de acesso dá PD, Antiban ou o cargo inferior. A whitelist ainda decide cada cargo.
@@ -27,7 +27,7 @@ export function criarComandoPanela({ configuracao, acessos, paineis }) {
       return acessos.atribuir({ servidor, idAutor: usuario.id, idAlvo, idCargo: configuracao.acessos[campo], recurso: 'Painel de panela', origem: interacao.id });
     } },
   } };
-  const autorizar = async (servidor, id) => servidor.ownerId === id
+  const autorizar = async (servidor, id) => configuracao.ehDono(servidor, id)
     || (await membroAtual(servidor, id)).roles.cache.has(configuracao.acessos.idCargoPanela);
   return comando => paineis.abrir({ comando, telas, autorizar, recusa: 'Você precisa do cargo de acesso à panela para' });
 }

@@ -11,7 +11,7 @@ Bot de Discord para um servidor: logs, cargos, moderação, blacklist de cargos,
 5. Copie `.env.example` para `.env` e preencha `TOKEN_DISCORD`, `ID_SERVIDOR` e, se quiser, `IDS_AUTORIZADOS_FALAR`.
 6. Rode `npm start`.
 7. No Discord, como administrador: `m!canais` cria os canais de logs que faltam; `m!config` define cargo automático, Instagram, cargos de call, barrinhas e o resto.
-8. O **dono do servidor** abre `m!config` e preenche **Posse, panela e whitelist**. Ninguém mais consegue, nem administradores. Até lá, só o dono consegue dar cargos pelo bot.
+8. Um **dono do bot** abre `m!config` e preenche **Posse, panela e whitelist**. Os donos do bot são os IDs em `IDS_DONOS`, no `.env`; sem nenhum, vale o dono do servidor. Ninguém mais consegue, nem administradores. Até lá, só os donos conseguem dar cargos pelo bot.
 
 `npm test` roda os testes com um Discord simulado: não precisa de token e não acessa a rede.
 
@@ -24,10 +24,10 @@ Bot de Discord para um servidor: logs, cargos, moderação, blacklist de cargos,
 | `m!ig` | cargo de influenciadora | Abre o painel para postar |
 | `m!panela` | cargo de acesso à panela | Dá PD, Antiban ou o cargo inferior a um ID. A whitelist decide cada cargo |
 | `m!addinfluencer @pessoa` | quem tem esse cargo na whitelist | Libera a pessoa para postar no Instagram |
-| `m!bl @pessoa motivo`, `ver`, `liberar`, `anular` | dono e Posse | Blacklist de cargos. `liberar` encerra; `anular` também tira a ocorrência da contagem |
-| `m!restringir @pessoa motivo`, `ver`, `liberar` | dono e Posse | Impede a pessoa de usar o mwac |
+| `m!bl @pessoa motivo`, `ver`, `liberar`, `anular` | donos do bot e Posse | Blacklist de cargos. `liberar` encerra; `anular` também tira a ocorrência da contagem |
+| `m!restringir @pessoa motivo`, `ver`, `liberar` | donos do bot e Posse | Impede a pessoa de usar o mwac |
 | `m!falar #canal texto` | `IDS_AUTORIZADOS_FALAR` | Escreve pelo bot |
-| `m!ban @pessoa motivo` | Banir Membros | Bane sem apagar mensagens. Quem tem Antiban, só Posse ou o dono |
+| `m!ban @pessoa motivo` | Banir Membros | Bane sem apagar mensagens. Quem tem Antiban, só Posse ou um dono do bot |
 | `m!nuke` | administradores | Recria o canal na hora, **sem pedir confirmação** |
 | `m!backup`, `m!backup #canal true` | administradores | Painel de backups, ou guarda um canal |
 | `m!backupgeral ID_CATEGORIA` | administradores | Guarda uma categoria e os canais atuais dela |
@@ -39,7 +39,7 @@ Bot de Discord para um servidor: logs, cargos, moderação, blacklist de cargos,
 
 ## Onde fica cada configuração
 
-- O `.env` guarda o token, o servidor e quem usa `m!falar`. Isso só muda na hospedagem.
+- O `.env` guarda o token, o servidor, os donos do bot e quem usa `m!falar`. Isso só muda na hospedagem.
 - O resto do `.env` é valor inicial. Depois do primeiro início vale o que está salvo em `dados/<ID_SERVIDOR>/configuracao.json`, alterado por `m!config`. Se os dois divergirem, o bot avisa no terminal.
 - `configuracao-historico.jsonl`, na mesma pasta, registra quem mudou o quê e quando.
 
@@ -47,10 +47,10 @@ Bot de Discord para um servidor: logs, cargos, moderação, blacklist de cargos,
 
 - **Logs:** cada assunto tem o próprio canal. Se o canal não existir ou for visível para quem não é administrador, o log é descartado, não vai para outro lugar, e volta sozinho quando o canal for corrigido.
 - **Limpeza:** o TXT precisa chegar inteiro ao canal de mensagens antes da primeira exclusão. Se falhar, nada é apagado.
-- **Whitelist:** diz quais cargos cada responsável (cargo ou pessoa) pode dar, e é conferida a cada pedido. Ter um cargo alto não autoriza nada. Posse, o acesso à panela e os cargos responsáveis só o dono do servidor pode dar.
+- **Whitelist:** diz quais cargos cada responsável (cargo ou pessoa) pode dar, e é conferida a cada pedido. Ter um cargo alto não autoriza nada. Posse, o acesso à panela e os cargos responsáveis só um dono do bot pode dar.
 - **Antiban:** protege só do `m!ban`. Um ban feito direto no Discord não é impedido nem desfeito; aparece no log de moderação com um aviso.
-- **Blacklist:** 15 min, 30 min, 1 h, 12 h e 24 h, em ordem. O bot tira os cargos que alcança, não deixa a pessoa dar nem receber cargos pelos comandos e devolve no fim. Depois da quinta, só registra e espera o dono escolher a regra em `m!config`. Quem sai e volta continua na blacklist, e os cargos antigos ficam **para revisar**: `m!bl liberar` devolve.
-- **Blacklist automática:** desligada. O dono pode ligar para cargo fora da whitelist e para ban sem autorização. Erro de digitação não conta.
+- **Blacklist:** 15 min, 30 min, 1 h, 12 h e 24 h, em ordem. O bot tira os cargos que alcança, não deixa a pessoa dar nem receber cargos pelos comandos e devolve no fim. Depois da quinta, só registra e espera um dono do bot escolher a regra em `m!config`. Quem sai e volta continua na blacklist, e os cargos antigos ficam **para revisar**: `m!bl liberar` devolve.
+- **Blacklist automática:** desligada. Um dono do bot pode ligar para cargo fora da whitelist e para ban sem autorização. Erro de digitação não conta.
 - **Cargos de call:** entram e saem com a pessoa. O bot confere todo mundo ao ligar e ao reconectar.
 - **Barrinhas:** em icons, uma mensagem com nove imagens recebe uma barrinha; com menos, o bot explica e não apaga nada. O passtime já tem canal e imagem, mas só funciona depois que o modelo da postagem for definido.
 - **Antirraid:** começa só alertando. A quarentena é ligada por módulo em `m!raid` e usa o castigo do próprio Discord: tem prazo, é reversível e não esconde canais. O bot nunca bane sozinho.

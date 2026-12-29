@@ -6,11 +6,11 @@ import { membroAtual } from './permissoes.js';
 const quando = instante => `<t:${Math.floor(instante / 1000)}:R>`;
 const mencionar = ids => ids.slice(0, 20).map(id => `<@${id}>`).join(', ') + (ids.length > 20 ? ` e mais ${ids.length - 20}` : '');
 
-// m!bl e m!restringir: só o dono do servidor e quem tem o cargo Posse.
+// m!bl e m!restringir: só os donos do bot e quem tem o cargo Posse.
 export function criarComandosPunicao({ configuracao, blacklist, restricoes, enviarLog }) {
   async function autorizado(comando) {
     if (!blacklist.ativa(comando.user.id) && temPosse(configuracao, await membroAtual(comando.guild, comando.user.id))) return true;
-    await comando.responder(`Somente o dono do servidor e quem tem o cargo Posse podem usar \`${comando.prefixo}${comando.nome}\`.`);
+    await comando.responder(`Somente os donos do bot e quem tem o cargo Posse podem usar \`${comando.prefixo}${comando.nome}\`.`);
     return false;
   }
   // Lê "[ação] @pessoa resto". Sem ação, é uma punição nova.
@@ -24,12 +24,12 @@ export function criarComandosPunicao({ configuracao, blacklist, restricoes, envi
     if (motivo.length > 400) throw new ErroUso('O motivo pode ter até 400 caracteres.');
     return { acao, id, motivo: motivo.trim() };
   }
-  // Posse não pune Posse, nem o dono, nem a si: isso é decisão do dono.
+  // Posse não pune Posse, nem um dono, nem a si: isso é decisão de um dono.
   async function alvoProtegido(comando, id) {
     const { guild: servidor, user } = comando;
-    if ([servidor.ownerId, servidor.client.user.id, user.id].includes(id)) return 'Não dá para usar em você mesmo, no dono do servidor ou neste bot.';
+    if ([servidor.ownerId, servidor.client.user.id, user.id].includes(id) || configuracao.ehDono(servidor, id)) return 'Não dá para usar em você mesmo, no dono do servidor, em um dono do bot ou neste bot.';
     const alvo = await servidor.members.fetch({ user: id, force: true }).catch(erro => { if ([10007, 10013].includes(erro.code)) return null; throw erro; });
-    return alvo && user.id !== servidor.ownerId && temPosse(configuracao, alvo) ? 'Só o dono do servidor pode usar em quem tem Posse.' : null;
+    return alvo && !configuracao.ehDono(servidor, user.id) && temPosse(configuracao, alvo) ? 'Só um dono do bot pode usar em quem tem Posse.' : null;
   }
 
   return {

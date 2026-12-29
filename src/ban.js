@@ -16,7 +16,7 @@ export function criarComandoBan({ configuracao, blacklist, registrarErro }) {
       return 'Você precisa da permissão Banir Membros.';
     }
     if (blacklist.ativa(user.id)) return 'Você está na blacklist e não pode banir.';
-    if ([autor.id, servidor.ownerId, servidor.client.user.id].includes(idAlvo)) return 'Não dá para banir você mesmo, o dono do servidor ou este bot.';
+    if ([autor.id, servidor.ownerId, servidor.client.user.id].includes(idAlvo) || configuracao.ehDono(servidor, idAlvo)) return 'Não dá para banir você mesmo, o dono do servidor, um dono do bot ou este bot.';
     const membroBot = await servidor.members.fetchMe({ force: true });
     if (!membroBot.permissions.has(PermissionFlagsBits.BanMembers)) return 'O bot precisa da permissão Banir Membros.';
     let alvo;

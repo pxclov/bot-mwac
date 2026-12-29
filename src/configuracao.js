@@ -22,7 +22,7 @@ export const PADRAO_ANTIRRAID = {
   quarentenaMinutos: 60,
   excecoes: { canais: [], cargos: [], usuarios: [] },
 };
-// Cargos que dão ou protegem poder no mwac. Só o dono do servidor muda estes campos (src/acessos.js).
+// Cargos que dão ou protegem poder no mwac. Só os donos do bot mudam estes campos (src/acessos.js).
 export const NOMES_ACESSOS = { idCargoPosse: 'Posse', idCargoPanela: 'Acesso ao painel de panela', idCargoPd: 'PD / Primeira-dama',
   idCargoAntiban: 'Antiban', idCargoInferior: 'Cargo inferior da panela' };
 // whitelist: { [ID do cargo ou da pessoa responsável]: [cargos que pode atribuir] }
@@ -117,6 +117,8 @@ export function criarConfiguracao({ ambiente, pasta = null, agora = Date.now }) 
   return {
     idServidor: ambiente.idServidor,
     idsFalar: new Set(ambiente.idsFalar),
+    // Donos do bot: só quem está em IDS_DONOS. Com a lista vazia, vale o dono do servidor.
+    ehDono: (servidor, id) => ambiente.idsDonos.length ? ambiente.idsDonos.includes(id) : servidor.ownerId === id,
     get prefixo() { return opcoes.prefixo; },
     get recursos() { return { ...opcoes.recursos }; },
     // Todos os destinos escolhidos, mesmo com o recurso desligado.

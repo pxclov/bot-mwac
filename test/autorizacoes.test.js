@@ -66,19 +66,19 @@ testar('cargo que dá poder no mwac só sai pelas mãos do dono; hierarquia e in
   verificar.deepEqual([c.remoto.membro(MODERA).roles, c.remoto.membro(ALVO).roles], [[PANELA], []]);
 });
 
-testar('só o dono do servidor vê e muda a whitelist; administrador e Posse não', async contexto => {
+testar('sem IDS_DONOS, só o dono do servidor vê e muda a whitelist; administrador e Posse não', async contexto => {
   const c = await ligar(contexto, { papeis: { [TITULAR]: [POSSE, IDS.cargoAdmin] } });
   for (const usuario of [IDS.admin, TITULAR]) {
     await c.digitar('m!painel', { autor: usuario });
     const p = c.painel();
     for (const tela of ['acessos', 'acesso|idCargoPosse', 'whitelist']) {
       await p.enviar({ type: 3, data: { component_type: 3, custom_id: p.ids().find(id => /menu/.test(id)), values: [`ir|${tela}`] } }, { usuario });
-      verificar.match(p.texto(), /Só o dono do servidor/);
+      verificar.match(p.texto(), /Só os donos do bot/);
     }
     // Um pedido montado à mão também para na regra.
     const versao = p.ids()[0].split(':').slice(0, 3).join(':');
     await p.enviar({ type: 3, data: { component_type: 7, custom_id: `${versao}:responsavel`, values: [usuario] } }, { usuario });
-    verificar.match(p.texto(), /Só o dono do servidor/);
+    verificar.match(p.texto(), /Só os donos do bot/);
   }
   verificar.deepEqual(c.configuracao.acessos.whitelist, {});
 
@@ -192,4 +192,21 @@ testar('depois de começar a encerrar, nenhum comando ou botão novo é aceito',
   await c.digitar('m!ajuda');
   verificar.equal(c.falas(CHAT).length, antes);
   verificar.match((await p.escolher('alternarLogs')).aviso, /reiniciado/);
+});
+
+testar('com IDS_DONOS, só os IDs da lista mandam no bot; o dono do servidor perde esse acesso', async contexto => {
+  const c = await ligarBot(contexto, { cargosExtras, ambiente: { IDS_DONOS: `${IDS.comum}, ${MODERA}` } });
+  const abrir = async usuario => { await c.digitar('m!config', { autor: usuario }); const p = c.painel(); await p.escolher('ir|acessos', { usuario }); return p; };
+  c.remoto.cargosDoMembro(IDS.comum, [IDS.cargoAdmin]);
+  for (const usuario of [IDS.dono, IDS.admin]) verificar.match((await abrir(usuario)).texto(), /Só os donos do bot/);
+  const p = await abrir(IDS.comum);
+  await p.escolher('ir|acesso|idCargoPosse', { usuario: IDS.comum });
+  await p.selecionar('cargo', POSSE, 6, { usuario: IDS.comum });
+  verificar.equal(c.configuracao.acessos.idCargoPosse, POSSE);
+  await c.digitar(`m!bl <@${ALVO}> x`, { autor: IDS.dono });
+  verificar.match(c.textos(CHAT).at(-1), /Somente os donos do bot/);
+  await c.digitar(`m!bl <@${IDS.dono}> x`, { autor: IDS.comum });
+  verificar.match(c.textos(CHAT).at(-1), /Não dá para usar/, 'o dono do servidor continua protegido como alvo');
+  await c.digitar(`m!ban <@${IDS.comum}> x`, { autor: IDS.dono });
+  verificar.match(c.textos(CHAT).at(-1), /um dono do bot/);
 });

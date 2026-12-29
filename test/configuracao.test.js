@@ -19,7 +19,7 @@ testar('ambiente vazio liga sem IDs e diz qual variável está errada', () => {
   const { iniciais } = lerAmbiente(base);
   verificar.equal(iniciais.prefixo, 'm!');
   verificar.ok(Object.values(iniciais.canais).every(id => id === null));
-  for (const [chave, valor] of [['ID_SERVIDOR', ''], ['TOKEN_DISCORD', ' '], ['ID_CANAL_STATUS', 'abc'], ['ATIVAR_LOGS', 'talvez'], ['PREFIXO', 'com espaco'], ['IDS_AUTORIZADOS_FALAR', '1,x']]) {
+  for (const [chave, valor] of [['ID_SERVIDOR', ''], ['TOKEN_DISCORD', ' '], ['ID_CANAL_STATUS', 'abc'], ['ATIVAR_LOGS', 'talvez'], ['PREFIXO', 'com espaco'], ['IDS_AUTORIZADOS_FALAR', '1,x'], ['IDS_DONOS', 'fulano']]) {
     verificar.throws(() => lerAmbiente({ ...base, [chave]: valor }), new RegExp(chave));
   }
 });

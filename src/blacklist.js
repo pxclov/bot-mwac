@@ -104,7 +104,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     const campos = [campo('Ocorrência', numero), campo('Motivo', motivo), ...(contexto ? [campo('Contexto', contexto)] : [])];
     if (minutos === null && seguida) {
       await enviarLog({ title: 'Blacklist já ativa; durações esgotadas', ...pessoasDoLog, fields: campos }, 'blacklist');
-      return { aplicada: false, texto: `<@${id}> já está na blacklist, e a lista de durações acabou. O dono precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
+      return { aplicada: false, texto: `<@${id}> já está na blacklist, e a lista de durações acabou. Um dono do bot precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
     }
     const ocorrencia = { numero, incidente, motivo, contexto, idResponsavel, inicio, ate: minutos === null ? inicio : Math.max(inicio + minutos * 60_000, seguida ? anterior.ate : 0),
       desde: seguida ? anterior.desde : inicio, situacao: minutos === null ? 'aguardando' : 'ativa', cargos: herdados, automatico: Boolean(seguida && anterior.automatico) };
@@ -113,7 +113,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     gravar();
     if (minutos === null) {
       await enviarLog({ title: 'Blacklist aguardando decisão', ...pessoasDoLog, fields: campos }, 'blacklist');
-      return { aplicada: false, texto: `Registrei a ${numero}ª ocorrência de <@${id}>, mas a lista de durações acabou e nada foi aplicado. O dono precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
+      return { aplicada: false, texto: `Registrei a ${numero}ª ocorrência de <@${id}>, mas a lista de durações acabou e nada foi aplicado. Um dono do bot precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
     }
     let aviso = '';
     try {
@@ -162,7 +162,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     listarAtivas: () => Object.keys(pessoas).filter(ativa),
     listarRevisar: () => Object.keys(pessoas).filter(id => comEstado(ultima(id).cargos, 'revisar').length > 0),
 
-    // Tentativa comprovada de passar da autorização. Só vira BL quando o dono liga o gatilho; antes disso fica no log.
+    // Tentativa comprovada de passar da autorização. Só vira BL quando um dono liga o gatilho; antes disso fica no log.
     async registrarTentativa(tipo, { servidor, idAutor, origem, contexto }) {
       const autor = await buscarMembro(servidor, idAutor);
       if (configuracao.blacklist.gatilhos[tipo] && autor && !temPosse(configuracao, autor)) {

@@ -1,18 +1,17 @@
 import { NOMES_ACESSOS } from './configuracao.js';
 import { membroAtual, problemaCargo } from './permissoes.js';
 
-// Dono do servidor ou quem tem o cargo Posse.
-export const temPosse = (configuracao, membro) => membro.guild.ownerId === membro.id || membro.roles.cache.has(configuracao.acessos.idCargoPosse);
+// Dono do bot ou quem tem o cargo Posse.
+export const temPosse = (configuracao, membro) => configuracao.ehDono(membro.guild, membro.id) || membro.roles.cache.has(configuracao.acessos.idCargoPosse);
 
 // Regra única de autorização do mwac. Um cargo alto no Discord não autoriza nada aqui.
 export function criarAcessos({ configuracao, registrarErro, enviarLog, blacklist }) {
   const emAndamento = new Set();
-  const ehDono = (servidor, id) => servidor.ownerId === id;
-  // Quem recebe um destes ganha poder no mwac: só o dono pode dar, mesmo que a whitelist diga outra coisa.
+  // Quem recebe um destes ganha poder no mwac: só um dono pode dar, mesmo que a whitelist diga outra coisa.
   const cargosDePoder = () => new Set([configuracao.acessos.idCargoPosse, configuracao.acessos.idCargoPanela, ...Object.keys(configuracao.acessos.whitelist)].filter(Boolean));
 
   function podeAtribuir(autor, idCargo) {
-    if (ehDono(autor.guild, autor.id)) return true;
+    if (configuracao.ehDono(autor.guild, autor.id)) return true;
     if (cargosDePoder().has(idCargo)) return false;
     return Object.entries(configuracao.acessos.whitelist).some(([id, cargos]) =>
       (id === autor.id || autor.roles.cache.has(id)) && cargos.includes(idCargo));

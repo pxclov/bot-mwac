@@ -183,18 +183,18 @@ testar('m!bl: só dono e Posse, com motivo, sem alcançar dono, bot ou outro Pos
   const posse = '100000000000000041', outro = '100000000000000042';
   for (const id of [posse, outro]) { c.eventos.entrar(id); c.remoto.cargosDoMembro(id, [A]); }
   const pedir = async (texto, autor) => { await c.digitar(`m!bl ${texto}`, { autor }); return c.textos(CHAT).at(-1); };
-  verificar.match(await pedir(`<@${IDS.comum}> x`, IDS.admin), /Somente o dono/);
+  verificar.match(await pedir(`<@${IDS.comum}> x`, IDS.admin), /Somente os donos/);
   verificar.match(await pedir(`<@${IDS.comum}>`, posse), /Falta o motivo/);
   verificar.match(await pedir(`<@${IDS.dono}> x`, posse), /Não dá para usar/);
   verificar.match(await pedir(`<@${IDS.bot}> x`, posse), /Não dá para usar/);
-  verificar.match(await pedir(`<@${outro}> x`, posse), /Só o dono/);
+  verificar.match(await pedir(`<@${outro}> x`, posse), /Só um dono/);
   verificar.match(await pedir(`<@${IDS.comum}> abuso`, posse), /15 min \(1ª ocorrência\)/);
   verificar.match(await pedir(`ver <@${IDS.comum}>`, posse), /abuso/);
   verificar.match(await pedir('', posse), new RegExp(IDS.comum));
   verificar.match(await pedir(`liberar <@${IDS.comum}>`, posse), /saiu da blacklist/);
   verificar.deepEqual(c.remoto.membro(IDS.comum).roles, [IDS.cargoComum]);
   verificar.match(await pedir(`<@${posse}> abuso`, IDS.dono), /está na blacklist/);
-  verificar.match(await pedir(`<@${IDS.comum}> x`, posse), /Somente o dono/, 'Posse na blacklist perde o comando');
+  verificar.match(await pedir(`<@${IDS.comum}> x`, posse), /Somente os donos/, 'Posse na blacklist perde o comando');
 });
 
 testar('blacklist segura cargo automático e de call', async contexto => {

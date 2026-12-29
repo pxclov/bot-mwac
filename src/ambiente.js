@@ -1,4 +1,4 @@
-// Lê as variáveis de ambiente. Segredos e autorizações do m!falar vivem só aqui;
+// Lê as variáveis de ambiente. Segredos, donos do bot e autorizações do m!falar vivem só aqui;
 // o resto serve de valor inicial e depois quem manda é o arquivo salvo pelo painel (src/configuracao.js).
 export const VARIAVEIS_CANAIS = {
   entrada: 'ID_CANAL_ENTRADA', saida: 'ID_CANAL_SAIDA', voz: 'ID_CANAL_VOZ',
@@ -32,12 +32,16 @@ export function lerAmbiente(ambiente = process.env) {
   }));
   const prefixo = ler('PREFIXO') ?? 'm!';
   if (!prefixoValido(prefixo)) throw new Error('PREFIXO deve ter de 1 a 5 caracteres, sem espaços nem símbolos de formatação.');
-  const idsFalar = (ler('IDS_AUTORIZADOS_FALAR') ?? '').split(/[\s,;]+/).filter(Boolean);
-  if (idsFalar.some(id => !ID.test(id))) throw new Error('IDS_AUTORIZADOS_FALAR deve ter IDs de usuários separados por vírgula.');
+  const lerIds = chave => {
+    const ids = (ler(chave) ?? '').split(/[\s,;]+/).filter(Boolean);
+    if (ids.some(id => !ID.test(id))) throw new Error(`${chave} deve ter IDs de usuários separados por vírgula.`);
+    return ids;
+  };
   return {
     token: ler('TOKEN_DISCORD'),
     idServidor: lerId('ID_SERVIDOR'),
-    idsFalar,
+    idsFalar: lerIds('IDS_AUTORIZADOS_FALAR'),
+    idsDonos: lerIds('IDS_DONOS'),
     iniciais: {
       prefixo, recursos,
       canais: Object.fromEntries(Object.entries(VARIAVEIS_CANAIS).map(([categoria, chave]) => [categoria, lerId(chave)])),

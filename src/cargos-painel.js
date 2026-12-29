@@ -15,10 +15,10 @@ const listarCargos = ids => ids.slice(0, 15).map(id => `<@&${id}>`).join(', ') +
 export function criarTelasCargos({ configuracao, acessos, barrinhas }) {
   const salvar = (campos, { usuario }) => { configuracao.alterar(campos, { idAutor: usuario.id }); return `${iconeEmTexto('online')}Salvo.`; };
   // Autorizações e política de blacklist: nem administradores nem Posse, para ninguém ampliar o próprio poder.
-  const ehDono = ({ servidor, usuario }) => servidor.ownerId === usuario.id;
-  const soDono = executar => (sessao, contexto) => ehDono(contexto) ? executar(sessao, contexto) : `${iconeEmTexto('aviso')}Só o dono do servidor pode mudar isto.`;
+  const ehDono = ({ servidor, usuario }) => configuracao.ehDono(servidor, usuario.id);
+  const soDono = executar => (sessao, contexto) => ehDono(contexto) ? executar(sessao, contexto) : `${iconeEmTexto('aviso')}Só os donos do bot podem mudar isto.`;
   const soParaDono = montar => (sessao, contexto) => ehDono(contexto) ? montar(sessao, contexto)
-    : { titulo: 'Acesso restrito', icone: 'aviso', texto: 'Só o dono do servidor vê e muda esta parte.', controles: [menu('Outras opções', [voltar()])] };
+    : { titulo: 'Acesso restrito', icone: 'aviso', texto: 'Só os donos do bot veem e mudam esta parte.', controles: [menu('Outras opções', [voltar()])] };
 
   // Outro uso do mesmo cargo que tornaria a escolha perigosa ou contraditória, ou null. Automático e influenciadora podem coincidir.
   function conflito(id, uso) {
@@ -74,7 +74,7 @@ export function criarTelasCargos({ configuracao, acessos, barrinhas }) {
       montar: soParaDono((_, { servidor }) => {
         const itens = Object.entries(configuracao.acessos.whitelist);
         return { titulo: 'Whitelist', icone: 'detalhes', texto: 'Escolha um cargo ou uma pessoa responsável para definir o que pode dar.',
-          secoes: itens.length ? itens.slice(0, 15).map(([id, cargos]) => `${servidor.roles.cache.has(id) ? `<@&${id}>` : `<@${id}>`} pode dar: ${listarCargos(cargos.slice(0, 5))}${cargos.length > 5 ? '…' : ''}`) : ['Ninguém ainda. Só o dono do servidor consegue dar cargos.'],
+          secoes: itens.length ? itens.slice(0, 15).map(([id, cargos]) => `${servidor.roles.cache.has(id) ? `<@&${id}>` : `<@${id}>`} pode dar: ${listarCargos(cargos.slice(0, 5))}${cargos.length > 5 ? '…' : ''}`) : ['Ninguém ainda. Só os donos do bot conseguem dar cargos.'],
           controles: [seletor('responsavel', new MentionableSelectMenuBuilder().setPlaceholder('Cargo ou pessoa responsável')), menu('Outras opções', [voltar('acessos')])] };
       }),
       acoes: { responsavel: soDono((sessao, { servidor, valores: [id] }) => {
@@ -96,7 +96,7 @@ export function criarTelasCargos({ configuracao, acessos, barrinhas }) {
           const { whitelist, idCargoPosse, idCargoPanela } = configuracao.acessos;
           const atuais = whitelist[parametro] ?? [];
           if (!atuais.includes(id)) {
-            const problema = [idCargoPosse, idCargoPanela, parametro, ...Object.keys(whitelist)].includes(id) ? 'esse cargo dá poder no mwac, então só o dono pode dar'
+            const problema = [idCargoPosse, idCargoPanela, parametro, ...Object.keys(whitelist)].includes(id) ? 'esse cargo dá poder no mwac, então só um dono do bot pode dar'
               : problemaCargo(await servidor.roles.fetch(id), servidor, await servidor.members.fetchMe({ force: true }));
             if (problema) return `${iconeEmTexto('aviso')}Não salvei: ${problema}.`;
           }
@@ -113,9 +113,9 @@ export function criarTelasCargos({ configuracao, acessos, barrinhas }) {
     blacklist: {
       montar: () => {
         const { minutos, depois, externos, gatilhos } = configuracao.blacklist;
-        return { titulo: 'Blacklist de cargos', icone: 'desativado', texto: `Para aplicar ou rever, use \`${configuracao.prefixo}bl\`. Só o dono do servidor muda as regras.`, secoes: [
+        return { titulo: 'Blacklist de cargos', icone: 'desativado', texto: `Para aplicar ou rever, use \`${configuracao.prefixo}bl\`. Só os donos do bot mudam as regras.`, secoes: [
           { icone: 'tempo', nome: 'Durações', descricao: 'Uma para cada ocorrência, em ordem.', atual: minutos.map(duracaoTexto).join(' → ') },
-          { icone: 'detalhes', nome: 'Quando a lista acaba', atual: depois === 'repetir' ? 'repete a última duração' : 'registra, não aplica e espera a decisão do dono' },
+          { icone: 'detalhes', nome: 'Quando a lista acaba', atual: depois === 'repetir' ? 'repete a última duração' : 'registra, não aplica e espera a decisão de um dono do bot' },
           { icone: 'aviso', nome: 'Cargo dado por fora durante a blacklist', atual: externos === 'remover' ? 'tira uma vez e avisa' : 'só avisa' },
           { icone: 'moderacao', nome: 'Aplicar sozinha', descricao: 'Quando alguém tenta passar da própria autorização no mwac. Erro de digitação não conta.',
             atual: `cargo fora da whitelist: ${gatilhos.cargo ? 'sim' : 'não'} · ban sem autorização: ${gatilhos.ban ? 'sim' : 'não'}` },

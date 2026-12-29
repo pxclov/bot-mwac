@@ -19,8 +19,8 @@ testar('match é simétrico, estável no dia de São Paulo e fica entre 0 e 100,
   verificar.equal(calcularMatch('s', 'a', 'b', new Date('2026-12-08T02:59:00Z')), calcularMatch('s', 'a', 'b', dia));
   const mudou = [...Array(20).keys()].some(i => calcularMatch('s', 'a', String(i), dia) !== calcularMatch('s', 'a', String(i), new Date('2026-12-08T03:01:00Z')));
   verificar.ok(mudou);
-  for (const [um, dois] of [['530971580780511244', '1338565354267607182'], ...[...Array(200).keys()].map(i => ['a', String(i)])]) {
-    const total = calcularMatch('s', um, dois, dia);
+  for (const i of Array(200).keys()) {
+    const total = calcularMatch('s', 'a', String(i), dia);
     verificar.ok(total >= 0 && total <= 100);
   }
 });

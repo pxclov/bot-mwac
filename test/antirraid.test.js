@@ -141,7 +141,7 @@ testar('no bot inteiro: quem entra na proteção fica retido, sem cargo, até al
   await p.escolher('ir|raidModulo|entradas');
   await p.escolher('acao|quarentena');
   await p.preencher((await p.escolher('limites')).modal, { limite: '1', janela: '10' });
-  verificar.match(p.texto(), /⚠️ Use limite de 2 a 200/);
+  verificar.match(p.texto(), /<:mwac_aviso_v1:\d+> Use limite de 2 a 200/);
   await c.digitar('m!raid ativar');
   const novo = '100000000000000060';
   c.eventos.entrar(novo);

@@ -76,7 +76,7 @@ export function criarComandoNuke({ configuracao, estadoLogs, enviarLog, registra
         if (falhas.length) diario.anotar(idCanal, { etapa: `canal recriado, mas faltou atualizar ${falhas.join(' e ')}` });
         else diario.concluir(idCanal);
       } catch (erro) { registrarErro('Falha ao gravar o diário de nukes', erro); }
-      await enviarLog({ title: falhas.length ? 'Nuke concluído com pendências' : 'Nuke concluído', color: 0xed4245, responsavel: { id: user.id, user },
+      await enviarLog({ title: falhas.length ? 'Nuke concluído com pendências' : 'Nuke concluído', responsavel: { id: user.id, user },
         fields: [{ name: 'Canal antigo', value: `${canal.name} (${idCanal})` }, { name: 'Canal novo', value: `<#${novo.id}> (${novo.id})` },
           { name: 'Destinos atualizados', value: mudancas.map(({ campo }) => campo).join(', ') || 'nenhum' },
           ...(falhas.length ? [{ name: 'Não atualizado', value: falhas.join(', ') }] : [])] }, 'nuke');

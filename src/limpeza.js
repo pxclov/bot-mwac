@@ -3,7 +3,6 @@ import { assinatura, copiarMensagem, dataParaArquivo } from './relatorio-mensage
 import { rm } from 'node:fs/promises';
 
 const QUATORZE_DIAS = 14 * 24 * 60 * 60 * 1000;
-const AZUL = 0x5865f2;
 const JA_APAGADA = 10008;
 const LOTE_ANTIGO = 50034;
 // Canal excluído, sem acesso ou sem permissão: insistir nas próximas daria o mesmo erro.
@@ -21,7 +20,7 @@ export function criarLimpeza({ enviarLog, registrarErro, controle, pastaTemporar
       verificarAcesso();
       const nome = `limpeza-${canal.id}-${autor.id}-${dataParaArquivo(geradoEm)}-parte-${String(numero).padStart(3, '0')}.txt`;
       const envio = await enviarLog({
-        title: `Arquivo de limpeza, parte ${numero}`, color: AZUL, usuario: { id: autor.id, user: autor },
+        title: `Arquivo de limpeza, parte ${numero}`, usuario: { id: autor.id, user: autor },
         fields: [campo('Canal', `<#${canal.id}>`), campo('Comando', nomeComando), campo('Mensagens selecionadas', selecao.total),
           campo('Situação', 'Seleção feita antes da exclusão; o resultado vem em outra mensagem.')],
         arquivos: [{ nome, conteudo }], arquivoObrigatorio: true,
@@ -138,7 +137,7 @@ export function montarResumo({ mensagem, nomeComando, quantidade = null, resulta
   const restantes = selecionadas - apagadas - jaRemovidas - editadas - falhas;
   const situacao = !arquivada ? 'cancelada' : erro || falhas || editadas ? 'parcial' : 'concluída';
   return {
-    title: `Limpeza ${situacao}`, color: situacao === 'concluída' ? 0x57f287 : 0xfee75c,
+    title: `Limpeza ${situacao}`,
     usuario: { id: mensagem.author.id, user: mensagem.author },
     fields: [
       campo('Canal', `<#${mensagem.channel.id}>`),

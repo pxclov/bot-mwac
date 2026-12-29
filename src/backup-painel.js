@@ -35,7 +35,7 @@ export function criarTelasBackup({ backup, configuracao, registrarErro }) {
       return { titulo: LISTAS[nome].titulo, icone: 'backup', texto: itens.length ? `${itens.length} no total. Página ${sessao.pagina + 1} de ${paginas}.` : 'Nada por aqui.',
         secoes: visiveis.map(item => `${nomear(item, contexto)} · \`${item.registro.id}\`\n${item.rotulo}\n${numeros(item)}`),
         controles: [menu('Escolha um backup', [...visiveis.map(({ registro }) => ({ acao: `ir|detalhe|${registro.id}`,
-          rotulo: restrito(contexto) ? registro.nome : `Backup ${registro.id}`, descricao: `Ver detalhes · ${tiposTexto[registro.tipo]}`, icone: '📁' })), voltar()]),
+          rotulo: restrito(contexto) ? registro.nome : `Backup ${registro.id}`, descricao: `Ver detalhes · ${tiposTexto[registro.tipo]}`, icone: 'pasta' })), voltar()]),
         ...(paginas > 1 ? [botao(`pagina|${sessao.pagina - 1}`, 'Anterior', ButtonStyle.Secondary, sessao.pagina === 0),
           botao(`pagina|${sessao.pagina + 1}`, 'Próxima', ButtonStyle.Secondary, sessao.pagina === paginas - 1)] : []), botao('atualizar', 'Atualizar')] };
     },
@@ -62,12 +62,12 @@ export function criarTelasBackup({ backup, configuracao, registrarErro }) {
           { icone: 'recuperar', nome: 'Recuperação', descricao: 'Canais apagados que podem ser recriados, com novo ID.', atual: `${total('apagados')} apagados com backup` },
           { icone: 'aviso', nome: 'Falhas', descricao: 'Anexos faltantes, históricos incompletos e recuperações para revisar.', atual: `${total('falhas')} com falhas` },
         ], controles: [menu('Selecione uma opção', [
-          { acao: 'ir|canal', rotulo: 'Guardar um canal', descricao: 'Texto ou voz.', icone: '➕' },
-          { acao: 'ir|categoria', rotulo: 'Guardar uma categoria inteira', descricao: 'A categoria e os canais atuais dela.', icone: '🗂️' },
-          { acao: 'ir|ativos', rotulo: 'Ver backups ativos', icone: '📁' },
-          { acao: 'ir|andamento', rotulo: 'Ver capturas em andamento', icone: '⏳' },
-          { acao: 'ir|apagados', rotulo: 'Ver canais apagados', descricao: 'Recriar a partir do backup.', icone: '🔄' },
-          { acao: 'ir|falhas', rotulo: 'Ver falhas', icone: '⚠️' }, FECHAR]), botao('atualizar', 'Atualizar')] };
+          { acao: 'ir|canal', rotulo: 'Guardar um canal', descricao: 'Texto ou voz.', icone: 'adicionar' },
+          { acao: 'ir|categoria', rotulo: 'Guardar uma categoria inteira', descricao: 'A categoria e os canais atuais dela.', icone: 'pasta_mais' },
+          { acao: 'ir|ativos', rotulo: 'Ver backups ativos', icone: 'pasta' },
+          { acao: 'ir|andamento', rotulo: 'Ver capturas em andamento', icone: 'tempo' },
+          { acao: 'ir|apagados', rotulo: 'Ver canais apagados', descricao: 'Recriar a partir do backup.', icone: 'recuperar' },
+          { acao: 'ir|falhas', rotulo: 'Ver falhas', icone: 'aviso' }, FECHAR]), botao('atualizar', 'Atualizar')] };
       },
     },
     canal: escolher('Guardar um canal', 'Qual canal quer guardar?', [ChannelType.GuildText, ChannelType.GuildVoice], backup.ativar),
@@ -84,13 +84,13 @@ export function criarTelasBackup({ backup, configuracao, registrarErro }) {
             ...(incertoCanal ? ['Confira no servidor se o canal foi recriado. Se houver uma cópia, apague-a antes de liberar.'] : []),
             ...(incerto ? [`Confira se a última mensagem republicada chegou em <#${registro.restauradoId}>.`] : [])],
           controles: [menu('Selecione uma ação', [
-            ...(!existe && estado !== 'recuperado' && !incerto && !incertoCanal ? [{ acao: 'recuperar', rotulo: 'Recuperar', descricao: 'Recria o canal e reenvia as mensagens.', icone: '🔄' }] : []),
-            ...(incertoCanal ? [{ acao: 'resolver|nao', rotulo: 'Já conferi: liberar nova tentativa', icone: '🔓' }] : []),
-            ...(incerto ? [{ acao: 'resolver|sim', rotulo: 'A mensagem chegou: seguir da próxima', icone: '✅' },
-              { acao: 'resolver|nao', rotulo: 'A mensagem não chegou: enviar de novo', icone: '🔁' }] : []),
-            ...(resumo.falhas ? [{ acao: 'repetir', rotulo: 'Tentar anexos faltantes', descricao: 'Não baixa de novo o que já está salvo.', icone: '📎' }] : []),
-            ...(existe && !registro.restauradoId && registro.tipo !== ChannelType.GuildCategory ? [{ acao: 'recapturar', rotulo: 'Copiar o histórico de novo', icone: '⏳' }] : []),
-            { acao: `ir|remover|${registro.id}`, rotulo: 'Remover backup', descricao: 'Pede confirmação.', icone: '🗑️' }, voltar()]), botao('atualizar', 'Atualizar')] };
+            ...(!existe && estado !== 'recuperado' && !incerto && !incertoCanal ? [{ acao: 'recuperar', rotulo: 'Recuperar', descricao: 'Recria o canal e reenvia as mensagens.', icone: 'recuperar' }] : []),
+            ...(incertoCanal ? [{ acao: 'resolver|nao', rotulo: 'Já conferi: liberar nova tentativa', icone: 'destrancado' }] : []),
+            ...(incerto ? [{ acao: 'resolver|sim', rotulo: 'A mensagem chegou: seguir da próxima', icone: 'online' },
+              { acao: 'resolver|nao', rotulo: 'A mensagem não chegou: enviar de novo', icone: 'recuperar' }] : []),
+            ...(resumo.falhas ? [{ acao: 'repetir', rotulo: 'Tentar anexos faltantes', descricao: 'Não baixa de novo o que já está salvo.', icone: 'anexo' }] : []),
+            ...(existe && !registro.restauradoId && registro.tipo !== ChannelType.GuildCategory ? [{ acao: 'recapturar', rotulo: 'Copiar o histórico de novo', icone: 'tempo' }] : []),
+            { acao: `ir|remover|${registro.id}`, rotulo: 'Remover backup', descricao: 'Pede confirmação.', icone: 'limpeza' }, voltar()]), botao('atualizar', 'Atualizar')] };
       },
       acoes: {
         // Pode demorar muito: segue em segundo plano e o painel mostra a situação.

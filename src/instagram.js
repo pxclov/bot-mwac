@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonStyle, ChannelType, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
-import { criarBotaoInstagram, criarCardInstagram, iconeInstagram } from './instagram-visual.js';
+import { criarBotaoInstagram, criarCardInstagram } from './instagram-visual.js';
 import { criarRascunhosInstagram } from './instagram-painel.js';
 import { prepararIconesInstagram } from './instagram-icones.js';
 import { ErroUso } from './comandos.js';
@@ -116,7 +116,7 @@ export function criarInstagram({ configuracao, dados, registrarErro, prazoPainel
   return {
     async preparar(cliente) {
       try { icones = await prepararIconesInstagram(cliente); }
-      catch (erro) { registrarErro('Não foi possível preparar os ícones do Instagram; usando emojis padrão', erro); }
+      catch (erro) { registrarErro('Não foi possível preparar os ícones do Instagram; os botões saem só com texto', erro); }
     },
 
     // Sem anexo abre o painel; com mídia na própria mensagem, publica direto com o texto como legenda.
@@ -217,7 +217,7 @@ export function criarInstagram({ configuracao, dados, registrarErro, prazoPainel
               ? 'Postagem salva nos seus favoritos.' : 'Postagem removida dos seus favoritos.',
             components: [new ActionRowBuilder().addComponents(
               criarBotaoInstagram('estadoFavorito', id, atual.favoritos.includes(interacao.user.id) ? 'Favoritado' : 'Não favoritado', ButtonStyle.Secondary,
-                iconeInstagram(icones, atual.favoritos.includes(interacao.user.id) ? 'favoritado' : 'favoritar')).setDisabled(true),
+                atual.favoritos.includes(interacao.user.id) ? icones.favoritado : icones.favoritar).setDisabled(true),
               criarBotaoInstagram('favoritos', '0', 'Meus favoritos'),
             )] });
           });

@@ -40,7 +40,7 @@ export function criarComandoLimpeza({ enviarLog, registrarErro, controle, pastaT
     const aviso = avisoDoResultado(resultado);
     if (aviso) await comando.responder(aviso);
     if (!resultado.arquivada) return;
-    await enviarLog({ title: 'Limpeza de mensagens', color: 0x5865f2, usuario: { id: user.id, user },
+    await enviarLog({ title: 'Limpeza de mensagens', usuario: { id: user.id, user },
       fields: [{ name: 'Canal', value: `<#${canal.id}>` }, { name: 'Mensagens apagadas', value: String(resultado.apagadas) },
         { name: 'Comando', value: nomeComando }] }, 'limpeza');
   }

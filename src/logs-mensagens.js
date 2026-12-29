@@ -1,8 +1,6 @@
 import { codigo, dataComTempoRelativo } from './logs-visual.js';
 import { assinatura, copiarMensagem, dataHora, descreverTexto, formatarMensagem, porId } from './relatorio-mensagens.js';
 
-const AMARELO = 0xfee75c;
-const VERMELHO = 0xed4245;
 // Cabem juntos na descrição do embed; o que passar disso vai inteiro em um TXT.
 const MAXIMO_TEXTO = 600;
 const MAXIMO_ANEXOS = 3;
@@ -50,7 +48,7 @@ export function criarLogsMensagens({ configuracao, enviarLog, controle, agora = 
     const anexos = resumirAnexos(rotular('Anexo', copia.anexos ?? []));
     const completo = (texto?.completo ?? true) && anexos.completo && !copia.outros.length;
     await enviarLog({
-      title: 'Mensagem apagada', color: VERMELHO, ...autorDe(copia, mensagem.author),
+      title: 'Mensagem apagada', ...autorDe(copia, mensagem.author),
       fields: [
         ...semAutor(copia),
         campo('Canal', `<#${mensagem.channelId}>`),
@@ -87,7 +85,7 @@ export function criarLogsMensagens({ configuracao, enviarLog, controle, agora = 
         : [...(conhecida ? [resumirTexto('Antes', antes.texto)] : []), resumirTexto('Depois', depois.texto)];
       const completo = anexos.completo && textos.every(texto => texto.completo);
       await enviarLog({
-        title: 'Mensagem editada', color: AMARELO, ...autorDe(depois, nova.author),
+        title: 'Mensagem editada', ...autorDe(depois, nova.author),
         fields: [
           ...semAutor(depois),
           campo('Canal', `<#${nova.channelId}>`),
@@ -119,7 +117,7 @@ export function criarLogsMensagens({ configuracao, enviarLog, controle, agora = 
       const semConteudo = copias.filter(({ texto }) => texto === null).length;
       const mostrados = autores.slice(0, 10).map(id => `<@${id}>`).join(', ');
       await enviarLog({
-        title: `${copias.length} mensagens apagadas em lote`, color: VERMELHO,
+        title: `${copias.length} mensagens apagadas em lote`,
         fields: [
           campo('Canal', `<#${canal.id}>`),
           campo('Autores das mensagens', `${mostrados || 'não disponíveis'}${autores.length > 10 ? ` e mais ${autores.length - 10}` : ''}`),

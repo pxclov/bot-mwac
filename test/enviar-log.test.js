@@ -27,7 +27,7 @@ async function cenario(contexto, { permissoes = PRIVADO, ids, iniciar = true, ..
   const enviarLog = criarEnviadorLogs({ cliente: falso.cliente, configuracao, estadoLogs: estado, registrarErro });
   contexto.after(() => estado.encerrar());
   const c = { ...falso, configuracao, estado, enviarLog, avisos, informes,
-    enviar: (categoria = 'moderacao', title = SEGREDO) => enviarLog({ title, color: 1 }, categoria),
+    enviar: (categoria = 'moderacao', title = SEGREDO) => enviarLog({ title }, categoria),
     enviados: () => falso.enviosPara(LOG).length,
     titulos: () => falso.enviosPara(LOG).map(({ body }) => body.embeds[0].title),
     consultas: () => falso.requisicoes.filter(({ method }) => method === 'GET').length,
@@ -93,7 +93,7 @@ testar('canal aberto bloqueia já no próximo log, antes da nova conferência, e
   await verificarBloqueado(c, 1);
   await c.passar(AGRUPAR_MS);
   await c.enviar('moderacao', 'depois');
-  verificar.deepEqual(c.titulos().map(titulo => titulo.split(' ')[1]), ['antes', 'depois']);
+  verificar.deepEqual(c.titulos(), ['antes', 'depois']);
   verificar.equal(c.consultas(), antes, 'os eventos já trouxeram tudo');
   verificar.equal(c.informes.length, 1);
 });

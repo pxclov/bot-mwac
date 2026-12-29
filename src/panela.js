@@ -3,18 +3,19 @@ import { ErroUso, lerUsuario, primeiraPalavra } from './comandos.js';
 import { NOMES_ACESSOS } from './configuracao.js';
 import { ESTADOS, FECHAR, menu } from './paineis.js';
 import { membroAtual } from './permissoes.js';
+import { iconeEmTexto } from './icones.js';
 
 const OPCOES = {
-  idCargoPd: { icone: '👑', descricao: 'Cargo de primeira-dama do grupo.' },
-  idCargoAntiban: { icone: '🛡️', descricao: 'Só quem tem Posse consegue banir a pessoa pelo mwac.' },
-  idCargoInferior: { icone: '🎖️', descricao: 'Cargo escolhido pelo dono do servidor.' },
+  idCargoPd: { icone: 'coroa', descricao: 'Cargo de primeira-dama do grupo.' },
+  idCargoAntiban: { icone: 'protecao', descricao: 'Só quem tem Posse consegue banir a pessoa pelo mwac.' },
+  idCargoInferior: { icone: 'medalha', descricao: 'Cargo escolhido pelo dono do servidor.' },
 };
 
 // m!panela: quem tem o cargo de acesso dá PD, Antiban ou o cargo inferior. A whitelist ainda decide cada cargo.
 export function criarComandoPanela({ configuracao, acessos, paineis }) {
   const telas = { inicio: {
     montar: () => ({ titulo: 'Panela', icone: 'usuario', texto: 'Escolha o cargo e informe o ID da pessoa.',
-      secoes: Object.entries(OPCOES).map(([campo, { descricao }]) => ({ icone: 'usuario', nome: NOMES_ACESSOS[campo], descricao,
+      secoes: Object.entries(OPCOES).map(([campo, { icone, descricao }]) => ({ icone, nome: NOMES_ACESSOS[campo], descricao,
         atual: configuracao.acessos[campo] ? `<@&${configuracao.acessos[campo]}>` : `${ESTADOS.pendente}: sem cargo configurado` })),
       controles: [menu('Selecione o cargo', [...Object.entries(OPCOES).filter(([campo]) => configuracao.acessos[campo])
         .map(([campo, { icone, descricao }]) => ({ acao: `dar|${campo}`, rotulo: NOMES_ACESSOS[campo], descricao, icone })), FECHAR])] }),
@@ -22,7 +23,7 @@ export function criarComandoPanela({ configuracao, acessos, paineis }) {
       new TextInputBuilder().setCustomId('id').setLabel('ID da pessoa').setStyle(TextInputStyle.Short).setMaxLength(30))) },
     acoes: { dar: async (_, { argumentos: [campo], campo: ler, servidor, usuario, interacao }) => {
       const idAlvo = lerUsuario(ler('id'));
-      if (!idAlvo || !Object.hasOwn(OPCOES, campo)) return '⚠️ Informe o ID da pessoa, só com números.';
+      if (!idAlvo || !Object.hasOwn(OPCOES, campo)) return `${iconeEmTexto('aviso')}Informe o ID da pessoa, só com números.`;
       return acessos.atribuir({ servidor, idAutor: usuario.id, idAlvo, idCargo: configuracao.acessos[campo], recurso: 'Painel de panela', origem: interacao.id });
     } },
   } };

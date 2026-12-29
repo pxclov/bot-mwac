@@ -5,7 +5,6 @@ import { problemaCargo } from './permissoes.js';
 
 const CONFERIR = 15_000;
 const MAXIMO_TENTATIVAS = 5;
-const AMARELO = 0xfee75c;
 const campo = (name, value) => ({ name, value: String(value).slice(0, 1024) });
 export const duracaoTexto = minutos => minutos % 1440 === 0 && minutos > 1440 ? `${minutos / 1440} dias` : minutos % 60 === 0 ? `${minutos / 60} h` : `${minutos} min`;
 const comEstado = (cargos, ...estados) => Object.keys(cargos).filter(id => estados.includes(cargos[id]));
@@ -80,7 +79,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     }
     gravar();
     const revisar = comEstado(cargos, 'revisar', 'removido', 'removendo');
-    await enviarLog({ title: 'Blacklist encerrada', color: 0x57f287, usuario: { id, user: membro?.user },
+    await enviarLog({ title: 'Blacklist encerrada', usuario: { id, user: membro?.user },
       ...(ocorrencia.idLiberador ? { responsavel: { id: ocorrencia.idLiberador } } : {}),
       fields: [campo('Ocorrência', ocorrencia.numero), campo('Devolvidos', listar(comEstado(cargos, 'devolvido'))),
         ...(revisar.length ? [campo('Para revisar', listar(revisar))] : [])] }, 'blacklist');
@@ -104,7 +103,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     const pessoasDoLog = { usuario: { id }, ...(idResponsavel ? { responsavel: { id: idResponsavel } } : {}) };
     const campos = [campo('Ocorrência', numero), campo('Motivo', motivo), ...(contexto ? [campo('Contexto', contexto)] : [])];
     if (minutos === null && seguida) {
-      await enviarLog({ title: 'Blacklist já ativa; durações esgotadas', color: AMARELO, ...pessoasDoLog, fields: campos }, 'blacklist');
+      await enviarLog({ title: 'Blacklist já ativa; durações esgotadas', ...pessoasDoLog, fields: campos }, 'blacklist');
       return { aplicada: false, texto: `<@${id}> já está na blacklist, e a lista de durações acabou. O dono precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
     }
     const ocorrencia = { numero, incidente, motivo, contexto, idResponsavel, inicio, ate: minutos === null ? inicio : Math.max(inicio + minutos * 60_000, seguida ? anterior.ate : 0),
@@ -113,7 +112,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     pessoas[id] = [...historico, ocorrencia];
     gravar();
     if (minutos === null) {
-      await enviarLog({ title: 'Blacklist aguardando decisão', color: AMARELO, ...pessoasDoLog, fields: campos }, 'blacklist');
+      await enviarLog({ title: 'Blacklist aguardando decisão', ...pessoasDoLog, fields: campos }, 'blacklist');
       return { aplicada: false, texto: `Registrei a ${numero}ª ocorrência de <@${id}>, mas a lista de durações acabou e nada foi aplicado. O dono precisa definir o que vem depois em \`${configuracao.prefixo}config\`.` };
     }
     let aviso = '';
@@ -123,7 +122,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
     } catch (erro) { registrarErro(`Blacklist de ${id}: não foi possível conferir os cargos`, erro); aviso = ' Não consegui conferir os cargos atuais.'; }
     const falhas = comEstado(ocorrencia.cargos, 'falhou');
     const removidos = comEstado(ocorrencia.cargos, 'removido');
-    await enviarLog({ title: 'Blacklist aplicada', color: 0xed4245, ...pessoasDoLog, fields: [...campos, campo('Até', `<t:${Math.floor(ocorrencia.ate / 1000)}:f>`),
+    await enviarLog({ title: 'Blacklist aplicada', ...pessoasDoLog, fields: [...campos, campo('Até', `<t:${Math.floor(ocorrencia.ate / 1000)}:f>`),
       campo('Cargos removidos', listar(removidos)), ...(falhas.length ? [campo('Não removidos', listar(falhas))] : [])] }, 'blacklist');
     return { aplicada: true, texto: `<@${id}> está na blacklist por ${duracaoTexto(minutos)} (${numero}ª ocorrência). Cargos removidos: ${removidos.length}.${
       falhas.length ? ` ${falhas.length} fora do alcance do bot.` : ''}${aviso}` };
@@ -170,7 +169,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
         await aplicar(servidor, idAutor, { motivo: tipo === 'ban' ? 'Tentou banir sem autorização' : 'Tentou atribuir um cargo não autorizado', contexto, incidente: origem });
         return;
       }
-      await enviarLog({ title: 'Tentativa sem autorização', color: AMARELO, usuario: { id: idAutor, user: autor?.user }, fields: [campo('Contexto', contexto)] }, 'blacklist');
+      await enviarLog({ title: 'Tentativa sem autorização', usuario: { id: idAutor, user: autor?.user }, fields: [campo('Contexto', contexto)] }, 'blacklist');
     },
 
     // Cargo dado por fora durante a BL. No modo "remover" o bot tira uma vez só; se voltar, apenas avisa.
@@ -188,7 +187,7 @@ export function criarBlacklist({ configuracao, enviarLog, registrarErro, pasta, 
           catch (erro) { registrarErro(`Falha ao remover o cargo ${cargo.id} dado durante a blacklist`, erro); acao = 'não consegui remover'; }
         }
         gravar();
-        await enviarLog({ title: 'Cargo dado por fora durante a blacklist', color: AMARELO, usuario: { id: atual.id, user: atual.user },
+        await enviarLog({ title: 'Cargo dado por fora durante a blacklist', usuario: { id: atual.id, user: atual.user },
           fields: [campo('Cargo', `<@&${cargo.id}>`), campo('Ação', acao)] }, 'blacklist');
       }
     }) : null,

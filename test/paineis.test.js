@@ -18,9 +18,9 @@ testar('m!config troca o prefixo, grava em disco e registra quem mudou', async c
   verificar.match(p.texto(), /Configuração atual:\*\* `m!`/);
   const { modal } = await p.escolher('prefixo');
   await p.preencher(modal, { prefixo: 'a b' });
-  verificar.match(p.texto(), /⚠️ Use de 1 a 5/);
+  verificar.match(p.texto(), /<:mwac_aviso_v1:\d+> Use de 1 a 5/);
   await p.preencher((await p.escolher('prefixo')).modal, { prefixo: '!' });
-  verificar.match(p.texto(), /✅ Salvo/);
+  verificar.match(p.texto(), /<:mwac_online_v1:\d+> Salvo/);
   verificar.equal(JSON.parse(readFileSync(join(c.pasta, 'configuracao.json'), 'utf8')).prefixo, '!');
   const historico = JSON.parse(readFileSync(join(c.pasta, 'configuracao-historico.jsonl'), 'utf8').trim());
   verificar.deepEqual([historico.idAutor, historico.mudancas], [IDS.admin, [{ campo: 'prefixo', de: 'm!', para: '!' }]]);
@@ -117,6 +117,8 @@ testar('todas as telas cabem nos limites do Discord', async contexto => {
     const contar = itens => itens.reduce((soma, item) => soma + 1 + contar(item.components ?? []), 0);
     verificar.ok(contar(JSON.parse(JSON.stringify(mensagem.components))) <= 40, `${nome}: componentes`);
     verificar.ok(p.texto().length <= 4000, `${nome}: texto`);
+    const opcoes = JSON.stringify(mensagem.components).match(/"value":/g)?.length ?? 0;
+    verificar.equal(JSON.stringify(mensagem.components).match(/"emoji":\{"id":"\d+","name":"mwac_/g)?.length ?? 0, opcoes, `${nome}: ícone em cada opção`);
     verificar.equal(mensagem.embeds?.length ?? 0, 0, `${nome}: sem embeds junto dos componentes`);
   };
   for (const caminho of [['ir|logs', 'ir|destino|mensagens', 'ir|logs', 'ir|inicio'], ['ir|cargo', 'ir|inicio'], ['ir|instagram', 'ir|inicio'],

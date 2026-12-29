@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { criarInstagram } from '../src/instagram.js';
 import { criarDadosInstagram } from '../src/instagram-dados.js';
-import { criarCardInstagram, COR_INSTAGRAM } from '../src/instagram-visual.js';
+import { ROSA } from '../src/icones.js';
+import { criarCardInstagram } from '../src/instagram-visual.js';
 
 const ID_POSTAGEM = '900000000000000001';
 const ID_AUTOR = '800000000000000001';
@@ -65,7 +66,7 @@ testar('card contém ícone e autor no topo, mídia e os três botões dentro do
   const card = resposta.components[0].toJSON();
   verificar.equal(resposta.flags, MessageFlags.IsComponentsV2);
   verificar.equal(card.type, ComponentType.Container);
-  verificar.equal(card.accent_color, COR_INSTAGRAM);
+  verificar.equal(card.accent_color, ROSA);
   verificar.match(card.components[0].content, /^<:mwac_ig_instagram:123456789012345678> \*\*Post by <@800000000000000001>/);
   verificar.equal(card.components[2].type, ComponentType.MediaGallery);
   verificar.equal(card.components[2].items[0].media.url, 'attachment://foto.png');
@@ -125,7 +126,7 @@ testar('favoritos são privados, alternáveis e listam somente as escolhas de qu
   await cenario.instagram.aoInteragir(evento);
   verificar.equal(respostas[0].flags, MessageFlags.Ephemeral);
   verificar.deepEqual(cenario.dados.obter(ID_POSTAGEM).favoritos, ['pessoa']);
-  verificar.equal(respostas.at(-1).components[0].toJSON().components[0].emoji.name, '⭐');
+  verificar.equal(respostas.at(-1).components[0].toJSON().components[0].label, 'Favoritado');
   verificar.equal(cenario.edicoes.length, 0);
   const lista = cenario.interacao('favoritos', { usuario: 'pessoa', id: '0' });
   await cenario.instagram.aoInteragir(lista.evento);

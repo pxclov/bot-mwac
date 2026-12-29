@@ -24,7 +24,7 @@ export async function ligarBot(contexto, { ambiente = {}, permissoesBot = PERMIS
   const falso = criarServidorFalso({ permissoesBot, cargosExtras, canais: [{ id: CHAT, name: 'geral', position: 3 }, ...[[TXT, 'mensagens'], [NUKE, 'nuke'], [RAID, 'antirraid'],
     [CONFIG, 'configuracao'], [ENTRADA, 'entrada']].map(([id, name]) => ({ id, name, permission_overwrites: PRIVADO })),
     { id: INSTA, name: 'insta' }, { id: ABERTO, name: 'aberto' }, ...canais] });
-  falso.cliente.application = { emojis: { fetch: async () => new Collection(), create: async ({ name }) => ({ id: '1', name }) } };
+  falso.cliente.application = { emojis: { fetch: async () => new Collection(), create: async ({ name }) => ({ id: '1400000000000000001', name }) } };
   const propria = !pasta;
   pasta ??= mkdtempSync(join(tmpdir(), 'mwac-'));
   const erros = [], informes = [];

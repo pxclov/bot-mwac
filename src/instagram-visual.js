@@ -1,12 +1,9 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder,
   MediaGalleryItemBuilder, MessageFlags, SeparatorBuilder, StringSelectMenuBuilder, TextDisplayBuilder } from 'discord.js';
+import { ROSA, emojiDe } from './icones.js';
 
-export const COR_INSTAGRAM = 0xe1306c;
-const ICONES_PADRAO = { instagram: '📷', curtir: '🤍', curtido: '❤️', favoritar: '⭐', favoritado: '⭐', configurar: '🔨' };
-
-export function iconeInstagram(icones, tipo) {
-  return icones[tipo] ?? ICONES_PADRAO[tipo];
-}
+const logoDe = ({ instagram }) => instagram ? `<:${instagram.name}:${instagram.id}> ` : '';
+const opcao = (dados, icone) => ({ ...dados, ...(icone ? { emoji: icone } : {}) });
 
 export function criarBotaoInstagram(acao, idPostagem, rotulo, estilo = ButtonStyle.Secondary, icone) {
   const botao = new ButtonBuilder().setCustomId(`ig:${acao}:${idPostagem}`).setLabel(rotulo).setStyle(estilo);
@@ -18,23 +15,22 @@ export function criarBotaoInstagram(acao, idPostagem, rotulo, estilo = ButtonSty
 export function criarConviteInstagram(id, idAutor, icones = {}) {
   return { content: `<@${idAutor}>, clique para postar. Só você vai ver o painel.`, allowedMentions: { parse: [] },
     components: [new ActionRowBuilder().addComponents(
-      criarBotaoInstagram('abrir', id, 'Abrir painel', ButtonStyle.Primary, iconeInstagram(icones, 'instagram')))] };
+      criarBotaoInstagram('abrir', id, 'Abrir painel', ButtonStyle.Primary, icones.instagram))] };
 }
 
 // O número da versão muda o ID do menu: o Discord só limpa a opção escolhida quando o ID é outro.
 export function criarPainelInstagram({ id, versao = 0, etapa, texto, legenda }, icones = {}) {
-  const logo = icones.instagram ? `<:${icones.instagram.name}:${icones.instagram.id}>` : ICONES_PADRAO.instagram;
-  const painel = new ContainerBuilder().setAccentColor(COR_INSTAGRAM)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`### ${logo} Nova postagem\n${texto}`));
+  const painel = new ContainerBuilder().setAccentColor(ROSA)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`### ${logoDe(icones)}Nova postagem\n${texto}`));
   if (legenda) {
     painel.addTextDisplayComponents(new TextDisplayBuilder().setContent(`**Legenda:**\n${legenda}`));
   }
   if (etapa === 'legenda') {
     painel.addActionRowComponents(new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId(`ig:painel:${id}:${versao}`).setPlaceholder('Selecione uma opção').addOptions(
-        { label: 'Escrever legenda', value: 'legenda', emoji: '✏️', description: 'Abre uma caixa de texto. Pode deixar em branco.' },
-        { label: 'Postar sem legenda', value: 'sem', emoji: '📷', description: 'Vai direto para a foto ou o vídeo.' },
-        { label: 'Cancelar', value: 'cancelar', emoji: '❌', description: 'Desiste da postagem.' },
+        opcao({ label: 'Escrever legenda', value: 'legenda', description: 'Abre uma caixa de texto. Pode deixar em branco.' }, emojiDe('editar')),
+        opcao({ label: 'Postar sem legenda', value: 'sem', description: 'Vai direto para a foto ou o vídeo.' }, icones.instagram),
+        opcao({ label: 'Cancelar', value: 'cancelar', description: 'Desiste da postagem.' }, emojiDe('offline')),
       )));
   } else if (etapa === 'midia') {
     painel.addActionRowComponents(new ActionRowBuilder().addComponents(criarBotaoInstagram('desistir', id, 'Cancelar')));
@@ -43,9 +39,8 @@ export function criarPainelInstagram({ id, versao = 0, etapa, texto, legenda }, 
 }
 
 export function criarCardInstagram(postagem, icones = {}) {
-  const logo = icones.instagram ? `<:${icones.instagram.name}:${icones.instagram.id}>` : ICONES_PADRAO.instagram;
-  const card = new ContainerBuilder().setAccentColor(COR_INSTAGRAM)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${logo} **Post by <@${postagem.idAutor}>**`));
+  const card = new ContainerBuilder().setAccentColor(ROSA)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${logoDe(icones)}**Post by <@${postagem.idAutor}>**`));
   if (postagem.legenda) card.addTextDisplayComponents(new TextDisplayBuilder().setContent(postagem.legenda));
   card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(postagem.midias.map(midia =>
     new MediaGalleryItemBuilder().setURL(`attachment://${midia.nome}`)
@@ -53,11 +48,11 @@ export function criarCardInstagram(postagem, icones = {}) {
   card.addSeparatorComponents(new SeparatorBuilder().setDivider(true));
   card.addActionRowComponents(new ActionRowBuilder().addComponents(
     criarBotaoInstagram('curtir', postagem.idMensagem, `Curtir · ${postagem.curtidas.length}`, ButtonStyle.Secondary,
-      iconeInstagram(icones, postagem.curtidas.length ? 'curtido' : 'curtir')),
+      postagem.curtidas.length ? icones.curtido : icones.curtir),
     criarBotaoInstagram('favoritar', postagem.idMensagem, 'Favoritar', ButtonStyle.Secondary,
-      icones.favoritar ?? ICONES_PADRAO.favoritar),
+      icones.favoritar),
     criarBotaoInstagram('configurar', postagem.idMensagem, 'Configurar', ButtonStyle.Secondary,
-      icones.configurar ?? ICONES_PADRAO.configurar),
+      icones.configurar),
   ));
   return { components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } };
 }

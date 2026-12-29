@@ -10,7 +10,6 @@ const SILENCIO_ALERTA = 60_000;
 const DURACAO_ONDA = 5 * 60_000;
 const TOLERANCIA = 1500;
 const CONFERIR = 30_000;
-const VERMELHO = 0xed4245;
 
 // Contadores em memória, por chave, que vencem com a janela e têm tamanho máximo.
 function criarContador() {
@@ -60,7 +59,7 @@ export function criarAntirraid({ configuracao, enviarLog, registrarErro, pasta =
     if (emSilencio(chave)) return Promise.resolve();
     alertas.set(chave, instante);
     if (alertas.size > MAXIMO_PESSOAS) alertas.delete(alertas.keys().next().value);
-    return enviarLog({ title: titulo, color: VERMELHO, ...(usuario ? { usuario } : {}), fields: campos }, 'antirraid');
+    return enviarLog({ title: titulo, ...(usuario ? { usuario } : {}), fields: campos }, 'antirraid');
   }
 
   // Por que a quarentena não restringiria ninguém agora, ou null quando ela funciona.
@@ -202,7 +201,7 @@ export function criarAntirraid({ configuracao, enviarLog, registrarErro, pasta =
     if (naoInformadas.length && !emSilencio('entradas') && !emSilencio('protecao')) {
       const aplicadas = naoInformadas;
       naoInformadas = [];
-      await enviarLog({ title: 'Mais quarentenas aplicadas', color: VERMELHO, fields: [campo('Quantidade', aplicadas.length), campo('Quem', listar(aplicadas))] }, 'antirraid');
+      await enviarLog({ title: 'Mais quarentenas aplicadas', fields: [campo('Quantidade', aplicadas.length), campo('Quem', listar(aplicadas))] }, 'antirraid');
     }
     if (!servidor || encerrando) return;
     for (const [id, { ate }] of Object.entries(estado.quarentenas)) {
@@ -236,7 +235,7 @@ export function criarAntirraid({ configuracao, enviarLog, registrarErro, pasta =
       const registro = estado.quarentenas[membro.id];
       if (membro.guild.id !== configuracao.idServidor || !registro?.aplicada || registro.ate <= agora() || mesmoPrazo(membro, registro)) return;
       await encerrarQuarentena(membro.id, membro);
-      await enviarLog({ title: 'Quarentena alterada pela moderação', color: VERMELHO, usuario: { id: membro.id, user: membro.user },
+      await enviarLog({ title: 'Quarentena alterada pela moderação', usuario: { id: membro.id, user: membro.user },
         fields: [campo('Situação', 'o antirraid não vai mais mexer no castigo dessa pessoa')] }, 'antirraid');
     },
     async ativar(servidor, usuario) {
@@ -246,7 +245,7 @@ export function criarAntirraid({ configuracao, enviarLog, registrarErro, pasta =
       if (problema) return `Proteção não ativada: ${problema}.`;
       estado.manual = { idAutor: usuario.id, desde: agora() };
       gravar();
-      await enviarLog({ title: 'Proteção ativada', color: VERMELHO, responsavel: { id: usuario.id, user: usuario },
+      await enviarLog({ title: 'Proteção ativada', responsavel: { id: usuario.id, user: usuario },
         fields: [campo('Ação para quem entrar', modulo.acao === 'quarentena' ? `quarentena de ${opcoes().quarentenaMinutos} min` : 'somente alerta')] }, 'antirraid');
       return modulo.acao === 'quarentena' ? `Proteção ativada: quem entrar fica em quarentena por ${opcoes().quarentenaMinutos} min.`
         : `Proteção ligada só para alertar: ninguém será restringido. Para restringir, mude a ação de entradas em \`${configuracao.prefixo}raid\`.`;
@@ -259,7 +258,7 @@ export function criarAntirraid({ configuracao, enviarLog, registrarErro, pasta =
       try { resultado = await encerrando; }
       finally { encerrando = null; }
       const { liberado, mantido, saiu, falha, pendentes } = resultado;
-      await enviarLog({ title: 'Proteção encerrada', color: 0x57f287, responsavel: { id: usuario.id, user: usuario },
+      await enviarLog({ title: 'Proteção encerrada', responsavel: { id: usuario.id, user: usuario },
         fields: [campo('Liberados', liberado), campo('Mantidos por mudança da moderação', mantido), campo('Já tinham saído', saiu), campo('Não revertidos', falha ? listar(pendentes) : 0)] }, 'antirraid');
       return `Proteção encerrada. ${liberado} liberados${mantido ? `; ${mantido} mantidos porque a moderação mudou o castigo` : ''}${
         falha ? `; ${falha} não puderam ser revertidos. Tente de novo` : ''}.`;

@@ -2,6 +2,7 @@ import { ChannelType, PermissionFlagsBits, escapeMarkdown } from 'discord.js';
 import { gravarJson, lerJson } from './armazenamento.js';
 import { ErroUso, lerCanal } from './comandos.js';
 import { buscarCanal, ehAdministrador, permissoesAusentes } from './permissoes.js';
+import { iconeEmTexto } from './icones.js';
 
 const MEGA = 1024 * 1024;
 // Limite de anexo conforme o nível de impulso do servidor.
@@ -45,7 +46,7 @@ export function criarBackup({ dados, mensagens, configuracao, registrarErro, env
   const doServidor = id => { const registro = dados.obter(id); return registro?.idServidor === configuracao.idServidor ? registro : null; };
   const salvarEstrutura = canal => ({ ...copiarCanal(canal), captura: dados.obter(canal.id)?.captura ?? null });
   const capturar = canal => { mensagens.capturar(canal).catch(erro => registrarErro(`Falha no histórico do canal ${canal.id}`, erro)); };
-  const registrarAcao = (titulo, alvo, usuario) => enviarLog({ title: titulo, color: 0x5865f2, responsavel: { id: usuario.id, user: usuario },
+  const registrarAcao = (titulo, alvo, usuario) => enviarLog({ title: titulo, responsavel: { id: usuario.id, user: usuario },
     fields: [{ name: 'Canal ou categoria', value: String(alvo) }] }, 'backup');
   const emUso = id => ocupados.has(id) || mensagens.ocupado(id);
 
@@ -175,21 +176,21 @@ export function criarBackup({ dados, mensagens, configuracao, registrarErro, env
     const { captura, restauradoId, tipo } = registro;
     const resumo = await mensagens.resumo(registro.id);
     const base = { registro, existe, resumo };
-    if (registro.pendente) return { ...base, estado: 'pendente', rotulo: '⚠️ Recuperação pendente: a criação do canal ficou incerta' };
+    if (registro.pendente) return { ...base, estado: 'pendente', rotulo: `${iconeEmTexto('aviso')}Recuperação pendente: a criação do canal ficou incerta` };
     if (restauradoId) {
-      if (emUso(registro.id)) return { ...base, estado: 'recuperando', rotulo: '🔄 Reenviando as mensagens' };
+      if (emUso(registro.id)) return { ...base, estado: 'recuperando', rotulo: `${iconeEmTexto('recuperar')}Reenviando as mensagens` };
       const { pendente, concluida } = await mensagens.republicacao(registro.id, restauradoId);
-      if (tipo === ChannelType.GuildCategory || concluida) return { ...base, estado: 'recuperado', rotulo: `✅ Recuperado em <#${restauradoId}>` };
-      return { ...base, estado: 'pendente', incerto: Boolean(pendente), rotulo: `⚠️ Recuperação pendente: o reenvio ${pendente ? 'tem uma mensagem incerta' : 'parou no meio'}` };
+      if (tipo === ChannelType.GuildCategory || concluida) return { ...base, estado: 'recuperado', rotulo: `${iconeEmTexto('online')}Recuperado em <#${restauradoId}>` };
+      return { ...base, estado: 'pendente', incerto: Boolean(pendente), rotulo: `${iconeEmTexto('aviso')}Recuperação pendente: o reenvio ${pendente ? 'tem uma mensagem incerta' : 'parou no meio'}` };
     }
     if (resumo.progresso) {
       return { ...base, estado: 'copiando', rotulo: resumo.progresso.estado === 'copiando'
-        ? `⏳ Copiando: ${resumo.progresso.lidas} mensagens lidas nesta captura` : '🕓 Selecionado, esperando a vez' };
+        ? `${iconeEmTexto('tempo')}Copiando: ${resumo.progresso.lidas} mensagens lidas nesta captura` : `${iconeEmTexto('tempo')}Selecionado, esperando a vez` };
     }
-    if (tipo === ChannelType.GuildCategory) return { ...base, estado: 'concluido', rotulo: '✅ Estrutura salva' };
-    if (captura?.estado === 'falhou' || captura?.estado === 'copiando') return { ...base, estado: 'falhas', rotulo: '⚠️ Com falhas: histórico incompleto' };
-    if (resumo.falhas) return { ...base, estado: 'falhas', rotulo: `⚠️ Com falhas: ${resumo.falhas} anexos faltando` };
-    return captura?.estado === 'concluida' ? { ...base, estado: 'concluido', rotulo: '✅ Concluído' } : { ...base, estado: 'selecionado', rotulo: '🕓 Selecionado, ainda sem captura' };
+    if (tipo === ChannelType.GuildCategory) return { ...base, estado: 'concluido', rotulo: `${iconeEmTexto('online')}Estrutura salva` };
+    if (captura?.estado === 'falhou' || captura?.estado === 'copiando') return { ...base, estado: 'falhas', rotulo: `${iconeEmTexto('aviso')}Com falhas: histórico incompleto` };
+    if (resumo.falhas) return { ...base, estado: 'falhas', rotulo: `${iconeEmTexto('aviso')}Com falhas: ${resumo.falhas} anexos faltando` };
+    return captura?.estado === 'concluida' ? { ...base, estado: 'concluido', rotulo: `${iconeEmTexto('online')}Concluído` } : { ...base, estado: 'selecionado', rotulo: `${iconeEmTexto('tempo')}Selecionado, ainda sem captura` };
   }
 
   return {

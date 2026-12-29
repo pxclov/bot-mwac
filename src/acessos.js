@@ -46,7 +46,7 @@ export function criarAcessos({ configuracao, registrarErro, enviarLog, blacklist
         registrarErro(`Falha ao atribuir o cargo ${idCargo}`, erro);
         return 'Não consegui confirmar o cargo. Confira o perfil da pessoa antes de tentar de novo.';
       }
-      await enviarLog({ title: 'Cargo atribuído', color: 0x57f287, usuario: { id: idAlvo, user: alvo.user }, responsavel: { id: idAutor, user: autor.user },
+      await enviarLog({ title: 'Cargo atribuído', usuario: { id: idAlvo, user: alvo.user }, responsavel: { id: idAutor, user: autor.user },
         fields: [{ name: 'Cargo', value: `<@&${idCargo}>` }, { name: 'Origem', value: recurso }] }, 'cargos');
       return `Cargo atribuído a <@${idAlvo}>.`;
     } finally { emAndamento.delete(chave); }

@@ -4,6 +4,7 @@ import { ChannelType } from 'discord.js';
 import { baixarArquivoBackup } from './backup-mensagens.js';
 import { NOMES_BARRINHAS } from './configuracao.js';
 import { buscarCanal, permissoesAusentes } from './permissoes.js';
+import { iconeEmTexto } from './icones.js';
 
 export const IMAGENS_POR_ICONS = 9;
 const LIMITE_ARQUIVO = 10 * 1024 * 1024;
@@ -59,8 +60,8 @@ export function criarBarrinhas({ configuracao, registrarErro, pasta }) {
     // Guarda o arquivo no disco do bot, porque o link do Discord expira. Devolve o aviso para o painel.
     async trocarArquivo(nome, anexo, { idAutor, id }) {
       const extensao = EXTENSOES[anexo?.contentType?.split(';')[0]];
-      if (!extensao) return '⚠️ Envie uma imagem PNG, JPG ou WebP, ou um GIF.';
-      if (anexo.size > LIMITE_ARQUIVO) return '⚠️ O arquivo pode ter até 10 MB.';
+      if (!extensao) return `${iconeEmTexto('aviso')}Envie uma imagem PNG, JPG ou WebP, ou um GIF.`;
+      if (anexo.size > LIMITE_ARQUIVO) return `${iconeEmTexto('aviso')}O arquivo pode ter até 10 MB.`;
       const arquivo = `${nome}-${id}.${extensao}`;
       const antigo = configuracao.barrinhas[nome].arquivo;
       await mkdir(pastaArquivos, { recursive: true });
@@ -69,13 +70,13 @@ export function criarBarrinhas({ configuracao, registrarErro, pasta }) {
       catch (erro) { await rm(join(pastaArquivos, arquivo), { force: true }); throw erro; }
       // A antiga só sai depois de a nova estar salva.
       if (antigo && antigo !== arquivo) await rm(join(pastaArquivos, antigo), { force: true }).catch(erro => registrarErro('Falha ao apagar a barrinha antiga', erro));
-      return '✅ Barrinha salva.';
+      return `${iconeEmTexto('online')}Barrinha salva.`;
     },
     async remover(nome, idAutor) {
       const { arquivo } = configuracao.barrinhas[nome];
       configuracao.alterar({ [`barrinhas.${nome}`]: { ativo: false, idCanal: null, arquivo: null } }, { idAutor });
       if (arquivo) await rm(join(pastaArquivos, arquivo), { force: true }).catch(erro => registrarErro('Falha ao apagar a barrinha', erro));
-      return '✅ Configuração removida.';
+      return `${iconeEmTexto('online')}Configuração removida.`;
     },
   };
 }

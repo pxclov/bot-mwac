@@ -70,7 +70,7 @@ export function criarComandosPunicao({ configuracao, blacklist, restricoes, envi
       if (acao === 'liberar' && !atual) { await comando.responder(`<@${id}> já pode usar o mwac.`); return; }
       if (acao === 'liberar') restricoes.liberar(id);
       else restricoes.restringir(id, { motivo, idResponsavel: comando.user.id });
-      await enviarLog({ title: acao === 'liberar' ? 'Restrição retirada' : 'Pessoa impedida de usar o mwac', color: acao === 'liberar' ? 0x57f287 : 0xed4245,
+      await enviarLog({ title: acao === 'liberar' ? 'Restrição retirada' : 'Pessoa impedida de usar o mwac',
         usuario: { id }, responsavel: { id: comando.user.id, user: comando.user }, fields: motivo ? [{ name: 'Motivo', value: motivo }] : [] }, 'blacklist');
       await comando.responder(acao === 'liberar' ? `<@${id}> pode usar o mwac de novo.` : `<@${id}> não pode mais usar os comandos do mwac.`);
     },

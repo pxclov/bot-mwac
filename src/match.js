@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import opentype from 'opentype.js';
 import { ErroUso, lerUsuario, primeiraPalavra } from './comandos.js';
+import { iconeEmTexto } from './icones.js';
 
 const exigir = createRequire(import.meta.url);
 const arquivoFonte = readFileSync(exigir.resolve('@fontsource/noto-sans/files/noto-sans-latin-700-normal.woff'));
@@ -98,7 +99,7 @@ export function criarComandoMatch({ registrarErro, obterAvatar = baixarAvatar, g
     let temporizador;
     try {
       const porcentagem = calcularMatch(comando.guildId, primeiro.id, segundo.id);
-      const resultado = `💘 <@${primeiro.id}> + <@${segundo.id}> — **${porcentagem}%**\n${fraseMatch(porcentagem)}`;
+      const resultado = `${iconeEmTexto('coracao')}<@${primeiro.id}> + <@${segundo.id}> — **${porcentagem}%**\n${fraseMatch(porcentagem)}`;
       // O resultado sai antes da imagem: se ela falhar, a resposta já está no chat.
       await comando.responder(resultado);
       const preparar = async () => {

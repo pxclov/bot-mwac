@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream/promises';
 
 const LIMITE_ARQUIVO = 512 * 1024 * 1024;
 const PRAZO_DOWNLOAD = 120_000;
-const MARCA = '📜 Backup |';
+const MARCA = 'Backup |';
 const VAZIO = { mensagens: 0, arquivos: 0, falhas: 0, bytes: 0 };
 
 export async function baixarArquivoBackup(url, caminho, tamanho) {

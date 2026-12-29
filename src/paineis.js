@@ -2,15 +2,16 @@ import { randomBytes } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, SeparatorBuilder,
   StringSelectMenuBuilder, TextDisplayBuilder } from 'discord.js';
 import { ehAdministrador } from './permissoes.js';
-import { iconeEmTexto } from './icones.js';
+import { ROSA, emojiDe, iconeEmTexto } from './icones.js';
 
-export const COR_PAINEL = 0x8b5cf6;
 const DEZ_MINUTOS = 10 * 60_000;
 // Limite do Discord para a soma dos textos de uma mensagem, com folga para título e aviso.
 const LIMITE_TEXTO = 3600;
 const SEM_MENCOES = { parse: [], repliedUser: false };
 
-export const ESTADOS = { ativado: '✅ Ativado', desativado: '⛔ Desativado', pendente: '🟡 Pendente', erro: '⚠️ Com erro' };
+// Getters: os ícones só existem depois que o bot conecta.
+export const ESTADOS = { get ativado() { return `${iconeEmTexto('online')}Ativado`; }, get desativado() { return `${iconeEmTexto('desativado')}Desativado`; },
+  get pendente() { return `${iconeEmTexto('pendente')}Pendente`; }, get erro() { return `${iconeEmTexto('aviso')}Com erro`; } };
 export const linhaDe = componente => new ActionRowBuilder().addComponents(componente);
 export const botao = (acao, rotulo, estilo = ButtonStyle.Secondary, desativado = false) =>
   ({ tipo: 'botao', acao, rotulo, estilo, desativado });
@@ -18,18 +19,18 @@ export const botao = (acao, rotulo, estilo = ButtonStyle.Secondary, desativado =
 export const menu = (dica, opcoes) => ({ tipo: 'menu', dica, opcoes });
 // Seletores de canal, cargo ou usuário: a ação é fixa e os escolhidos chegam em "valores".
 export const seletor = (acao, construtor) => ({ tipo: 'seletor', acao, construtor });
-export const voltar = (tela = 'inicio') => ({ acao: `ir|${tela}`, rotulo: 'Voltar', descricao: 'Volta para a tela anterior.', icone: '↩️' });
-export const FECHAR = { acao: 'fechar', rotulo: 'Fechar', descricao: 'Encerra este painel.', icone: '✖️' };
+export const voltar = (tela = 'inicio') => ({ acao: `ir|${tela}`, rotulo: 'Voltar', descricao: 'Volta para a tela anterior.', icone: 'voltar' });
+export const FECHAR = { acao: 'fechar', rotulo: 'Fechar', descricao: 'Encerra este painel.', icone: 'offline' };
 
 export function montarSecao({ icone, nome, descricao, atual }) {
-  return [`### ${iconeEmTexto(icone)} ${nome}`, descricao, atual && `> **Configuração atual:** ${atual}`].filter(Boolean).join('\n');
+  return [`### ${iconeEmTexto(icone)}${nome}`, descricao, atual && `> **Configuração atual:** ${atual}`].filter(Boolean).join('\n');
 }
 
 function montarMensagem({ titulo, icone = 'detalhes', texto, secoes = [], controles = [] }, sessao, aviso) {
   const id = acao => `p:${sessao.id}:${sessao.versao}:${acao}`;
-  const painel = new ContainerBuilder().setAccentColor(COR_PAINEL);
+  const painel = new ContainerBuilder().setAccentColor(ROSA);
   const escrever = conteudo => painel.addTextDisplayComponents(new TextDisplayBuilder().setContent(conteudo));
-  escrever(`## ${iconeEmTexto(icone)} ${titulo}\nOi, <@${sessao.idAutor}>! ${texto ?? 'Escolha uma opção no menu.'}`);
+  escrever(`## ${iconeEmTexto(icone)}${titulo}\nOi, <@${sessao.idAutor}>! ${texto ?? 'Escolha uma opção no menu.'}`);
   let restante = LIMITE_TEXTO;
   if (secoes.length) painel.addSeparatorComponents(new SeparatorBuilder().setDivider(true));
   for (const secao of secoes) {
@@ -53,14 +54,14 @@ function montarMensagem({ titulo, icone = 'detalhes', texto, secoes = [], contro
     soltarBotoes();
     painel.addActionRowComponents(linhaDe(controle.tipo === 'seletor' ? controle.construtor.setCustomId(id(controle.acao))
       : new StringSelectMenuBuilder().setCustomId(id(`menu${indice}`)).setPlaceholder(controle.dica).addOptions(controle.opcoes.slice(0, 25)
-        .map(({ acao, rotulo, descricao, icone: emoji }) => ({ value: acao, label: rotulo.slice(0, 100),
-          ...(descricao ? { description: descricao.slice(0, 100) } : {}), ...(emoji ? { emoji } : {}) })))));
+        .map(({ acao, rotulo, descricao, icone }) => ({ value: acao, label: rotulo.slice(0, 100),
+          ...(descricao ? { description: descricao.slice(0, 100) } : {}), ...(emojiDe(icone) ? { emoji: emojiDe(icone) } : {}) })))));
   }
   soltarBotoes();
   return { components: [painel], flags: MessageFlags.IsComponentsV2, allowedMentions: SEM_MENCOES };
 }
 
-const mensagemFinal = texto => ({ components: [new ContainerBuilder().setAccentColor(COR_PAINEL)
+const mensagemFinal = texto => ({ components: [new ContainerBuilder().setAccentColor(ROSA)
   .addTextDisplayComponents(new TextDisplayBuilder().setContent(texto))], flags: MessageFlags.IsComponentsV2, allowedMentions: SEM_MENCOES });
 
 // Painéis de administrador. As sessões vivem só na memória: depois de um reinício, um painel antigo não faz nada.
@@ -151,7 +152,7 @@ export function criarPaineis({ configuracao, registrarErro, prazo = DEZ_MINUTOS,
           try { aviso = await sessao.telas[sessao.tela].acoes[acao](sessao, contexto); }
           catch (erro) {
             registrarErro(`Falha na ação ${acao} do painel ${sessao.comando}`, erro);
-            aviso = '⚠️ Não consegui concluir. Confira o estado atual antes de tentar de novo.';
+            aviso = `${iconeEmTexto('aviso')}Não consegui concluir. Confira o estado atual antes de tentar de novo.`;
           }
         }
         await interacao.editReply(await montar(sessao, contexto, aviso));

@@ -1,10 +1,6 @@
 import { AuditLogEvent, escapeMarkdown } from 'discord.js';
 import { codigo, dataComTempoRelativo } from './logs-visual.js';
 
-const VERDE = 0x57f287;
-const VERMELHO = 0xed4245;
-const AZUL = 0x5865f2;
-const AMARELO = 0xfee75c;
 const campo = (nome, valor) => ({ name: nome, value: String(valor).slice(0, 1024) });
 const identificacao = ({ id, user }) => [
   ...(user?.tag ? [campo('Tag', codigo(user.tag))] : []),
@@ -29,13 +25,13 @@ export function criarEventosServidor({ configuracao, enviarLog, registrarErro, a
   const registrosAuditoriaProcessados = new Map();
   const antibanQueSairam = new Map(); // Quem saiu há pouco com o Antiban: o ban nativo tira a pessoa do cache antes ou depois da auditoria.
   const pertenceAoServidor = servidor => servidor?.id === configuracao.idServidor;
-  const registrarLog = (categoria, titulo, cor, pessoas, campos) => enviarLog({ title: titulo, color: cor, ...pessoas, fields: campos }, categoria);
+  const registrarLog = (categoria, titulo, pessoas, campos) => enviarLog({ title: titulo, ...pessoas, fields: campos }, categoria);
 
   return {
     // "situacao" conta o que houve com o cargo automático ou a quarentena, quando algum deles se aplica.
     async aoEntrarMembro(membro, situacao = null) {
       if (!pertenceAoServidor(membro.guild)) return;
-      await registrarLog('entrada', 'Membro entrou', VERDE, { usuario: { id: membro.id, user: membro.user } }, [
+      await registrarLog('entrada', 'Membro entrou', { usuario: { id: membro.id, user: membro.user } }, [
         ...identificacao(membro),
         ...totalMembros(membro.guild),
         ...(situacao ? [campo('Cargo', situacao)] : []),
@@ -46,7 +42,7 @@ export function criarEventosServidor({ configuracao, enviarLog, registrarErro, a
       if (!pertenceAoServidor(membro.guild)) return;
       const { idCargoAntiban } = configuracao.acessos;
       if (idCargoAntiban && membro.roles?.cache.has(idCargoAntiban)) antibanQueSairam.set(membro.id, agora() + 60_000);
-      await registrarLog('saida', 'Membro saiu', VERMELHO, { usuario: { id: membro.id, user: membro.user } }, [
+      await registrarLog('saida', 'Membro saiu', { usuario: { id: membro.id, user: membro.user } }, [
         ...identificacao(membro),
         ...(membro.joinedTimestamp ? [campo('Entrou no servidor em', dataComTempoRelativo(membro.joinedTimestamp))] : []),
         ...totalMembros(membro.guild),
@@ -60,13 +56,13 @@ export function criarEventosServidor({ configuracao, enviarLog, registrarErro, a
       if (estadoAnterior.channelId !== estadoAtual.channelId) {
         // Cada destino é independente: uma falha na saída não impede o log de entrada.
         if (estadoAnterior.channelId) {
-          await registrarLog('saidaCall', 'Saiu da call', AZUL, pessoas, [
+          await registrarLog('saidaCall', 'Saiu da call', pessoas, [
             campo('Canal anterior', canal(estadoAnterior.channelId)),
             ...(estadoAtual.channelId ? [campo('Mudou para', canal(estadoAtual.channelId))] : []),
           ]).catch(erro => registrarErro('Falha no log de saída de call', erro));
         }
         if (estadoAtual.channelId) {
-          await registrarLog('entradaCall', 'Entrou na call', AZUL, pessoas, [
+          await registrarLog('entradaCall', 'Entrou na call', pessoas, [
             campo('Canal atual', canal(estadoAtual.channelId)),
             ...(estadoAnterior.channelId ? [campo('Veio de', canal(estadoAnterior.channelId))] : []),
           ]).catch(erro => registrarErro('Falha no log de entrada de call', erro));
@@ -85,14 +81,14 @@ export function criarEventosServidor({ configuracao, enviarLog, registrarErro, a
           alteracoes.push(estadoAtual[chave] ? ativado : desativado);
         }
       }
-      if (alteracoes.length) await registrarLog('voz', 'Alteração de voz na call', AMARELO, pessoas, [
+      if (alteracoes.length) await registrarLog('voz', 'Alteração de voz na call', pessoas, [
         campo('Canal', canal(estadoAtual.channelId)), campo('Alterações', alteracoes.join('; ')),
       ]);
     },
 
     async aoCriarConvite(convite) {
       if (!pertenceAoServidor(convite.guild)) return;
-      await registrarLog('convite', 'Convite criado', VERDE, {
+      await registrarLog('convite', 'Convite criado', {
         convite: `discord.gg/${convite.code}`,
         responsavel: { id: convite.inviterId, user: convite.inviter },
       }, [
@@ -140,7 +136,7 @@ export function criarEventosServidor({ configuracao, enviarLog, registrarErro, a
         || servidor.members?.cache.get(registro.targetId)?.roles.cache.has(configuracao.acessos.idCargoAntiban))) campos.push(campo('Atenção', 'a pessoa tinha Antiban e o ban foi feito fora do mwac'));
       registrosAuditoriaProcessados.set(registro.id, instante + 300_000);
       try {
-        await registrarLog('moderacao', titulo, AMARELO, pessoas, campos);
+        await registrarLog('moderacao', titulo, pessoas, campos);
       } catch (erro) {
         registrosAuditoriaProcessados.delete(registro.id);
         throw erro;

@@ -21,7 +21,7 @@ import { criarEnviadorLogs } from './enviar-log.js';
 import { criarEstadoLogs } from './estado-logs.js';
 import { criarEventosServidor } from './eventos-servidor.js';
 import { criarComandoFalar } from './falar.js';
-import { prepararIconesBot } from './icones.js';
+import { iconeEmTexto, prepararIconesBot } from './icones.js';
 import { criarInstagram } from './instagram.js';
 import { criarDadosInstagram } from './instagram-dados.js';
 import { criarComandoLimpeza } from './limpeza-comando.js';
@@ -78,8 +78,8 @@ export function criarBot({ cliente, configuracao, pasta, registrarErro, informar
     const ligados = Object.entries(configuracao.antirraid.modulos).filter(([, { ativo }]) => ativo).map(([nome]) => NOMES_MODULOS[nome].toLowerCase());
     await comando.responder([`Proteção: ${protecao}. Em quarentena: ${quantidade}.`,
       `Detecções: ${ligados.join(', ') || 'nenhuma'}. Ação: ${usaQuarentena ? 'quarentena em pelo menos um módulo' : 'somente alertar'}.`,
-      problema && `⚠️ A quarentena não funciona: ${problema}.`,
-      !configuracao.idsCanaisLogs.antirraid && `🟡 Sem canal para os alertas. Escolha em \`${comando.prefixo}config\`.`].filter(Boolean).join('\n'));
+      problema && `${iconeEmTexto('aviso')}A quarentena não funciona: ${problema}.`,
+      !configuracao.idsCanaisLogs.antirraid && `${iconeEmTexto('pendente')}Sem canal para os alertas. Escolha em \`${comando.prefixo}config\`.`].filter(Boolean).join('\n'));
   }
 
   const abrirConfig = comando => paineis.abrir({ comando, telas: criarTelasConfig({ configuracao, estadoLogs, antirraid, acessos, barrinhas }) });
@@ -111,7 +111,7 @@ export function criarBot({ cliente, configuracao, pasta, registrarErro, informar
     const servidor = cliente.guilds.cache.get(configuracao.idServidor);
     if (servidor) cargosCall.aoAlterar(servidor, registro)?.catch(erro => registrarErro('Falha ao ajustar os cargos de call', erro));
     const mostrar = valor => valor === null ? 'nenhum' : typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
-    enviarLog({ title: 'Configuração alterada', color: 0x5865f2, responsavel: { id: registro.idAutor, user: cliente.users.cache.get(registro.idAutor) },
+    enviarLog({ title: 'Configuração alterada', responsavel: { id: registro.idAutor, user: cliente.users.cache.get(registro.idAutor) },
       fields: [{ name: 'Origem', value: registro.origem }, ...registro.mudancas.map(({ campo, de, para }) => ({ name: campo, value: `${mostrar(de)} → ${mostrar(para)}` }))] }, 'configuracao');
   });
 
@@ -179,14 +179,14 @@ export function criarBot({ cliente, configuracao, pasta, registrarErro, informar
       const semArquivo = enviarLog.motivoBloqueio('mensagens');
       if (semArquivo) informar(`Limpezas indisponíveis (ID_CANAL_MENSAGENS): ${semArquivo}.`);
       informar(`mwac conectado como ${cliente.user.tag}. Prefixo: ${configuracao.prefixo}`);
-      await enviarLog({ title: 'Bot online', color: 0x57f287, description: 'Bot iniciado.' }, 'status');
+      await enviarLog({ title: 'Bot online', description: 'Bot iniciado.' }, 'status');
     },
     async encerrar() {
       encerrando = true;
       await limpar.encerrar();
       antirraid.encerrar();
       blacklist.encerrar();
-      await enviarLog({ title: 'Bot offline', color: 0xed4245, description: 'Encerramento normal do bot.' }, 'status');
+      await enviarLog({ title: 'Bot offline', description: 'Encerramento normal do bot.' }, 'status');
       estadoLogs.encerrar();
     },
   };

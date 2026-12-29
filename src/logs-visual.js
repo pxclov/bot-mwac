@@ -1,4 +1,4 @@
-import { iconeEmTexto, logComIcone } from './icones.js';
+import { ROSA, iconeEmTexto, logComIcone } from './icones.js';
 
 const LIMITE_DESCRICAO = 4096;
 const LIMITE_VALOR = 1000;
@@ -19,7 +19,7 @@ function pessoa({ id, user }) {
 }
 
 function secao(icone, nome, itens) {
-  return [`- ${iconeEmTexto(icone)} **${nome}**:`, ...itens.map(item => `  - ${item}`)];
+  return [`- ${iconeEmTexto(icone)}**${nome}**:`, ...itens.map(item => `  - ${item}`)];
 }
 
 export function montarLog({ usuario, responsavel, convite, fields = [], textos = [], ...dados }, categoria, servidor) {
@@ -34,6 +34,7 @@ export function montarLog({ usuario, responsavel, convite, fields = [], textos =
   const avatar = (usuario ?? responsavel)?.user?.displayAvatarURL?.({ size: 256 });
   const iconeServidor = servidor.iconURL({ size: 64 });
   return logComIcone({
+    color: ROSA,
     ...dados,
     ...(linhas.length ? { description: linhas.join('\n').slice(0, LIMITE_DESCRICAO) } : {}),
     ...(avatar ? { thumbnail: { url: avatar } } : {}),

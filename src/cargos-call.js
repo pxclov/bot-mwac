@@ -30,7 +30,7 @@ export function criarCargosCall({ configuracao, enviarLog, registrarErro, retido
         feitas.push(`${ter ? '+' : '−'} <@&${id}>`);
       } catch (erro) { avisar(id, erro.message); }
     }
-    if (feitas.length) await enviarLog({ title: 'Cargo de call', color: 0x5865f2, usuario: { id: membro.id, user: membro.user }, fields: [{ name: 'Mudanças', value: feitas.join(', ') }] }, 'cargos');
+    if (feitas.length) await enviarLog({ title: 'Cargo de call', usuario: { id: membro.id, user: membro.user }, fields: [{ name: 'Mudanças', value: feitas.join(', ') }] }, 'cargos');
   }
 
   // Um ajuste por vez para cada pessoa, sempre pelo estado atual: entrar e sair rápido termina certo.
